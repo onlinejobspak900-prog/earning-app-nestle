@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Daily Earning</title>
+
+<style>
+
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f1f5f9;
+}
+
+.box {
+    max-width: 450px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #16a34a;
+    color: white;
+    font-size: 16px;
+}
+
+a {
+    display: block;
+    margin-top: 20px;
+    text-align: center;
+    text-decoration: none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<div class="card">
+
+<h2>📅 Daily Earning</h2>
+
+<h3>Today's Earning</h3>
+
+<h1>Rs. <span id="earning">0</span></h1>
+
+<button id="claimBtn">
+Claim Daily Earning
+</button>
+
+<p id="message"></p>
+
+</div>
+
+<a href="dashboard.html">← Back to Dashboard</a>
+
+</div>
+
+<script type="module">
+
+import {
+    auth,
+    db,
+    onAuthStateChanged,
+    doc,
+    getDoc,
+    updateDoc
+} from "./firebase.js";
+
+let currentUser = null;
+let currentBalance = 0;
+
+onAuthStateChanged(auth, async (user) => {
+
+    if (!user) {
+        window.location.href = "index.html";
+        return;
+    }
+
+    currentUser = user;
+
+    const userDoc =
+        await getDoc(doc(db, "users", user.uid));
+
+    if (userDoc.exists()) {
+
+        const data = userDoc.data();
+
+        currentBalance = Number(data.balance || 0);
+
+        document.getElementById("earning").textContent =
+            data.dailyEarning || 0;
+    }
+
+});
+
+document.getElementById("claimBtn")
+.addEventListener("click", async () => {
+
+    if (!currentUser) return;
+
+    const earning = 10;
+
+    const newBalance = currentBalance + earning;
+
+    try {
+
+        await updateDoc(
+            doc(db, "users", currentUser.uid),
+            {
+                balance: newBalance,
+                dailyEarning: earning
+            }
+        );
+
+        currentBalance = newBalance;
+
+        document.getElementById("earning").textContent =
+            earning;
+
+        document.getElementById("message").textContent =
+            "Daily earning Rs. 10 add ho gayi.";
+
+    } catch (error) {
+
+        document.getElementById("message").textContent =
+            error.message;
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

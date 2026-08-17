@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>Login - Earning Website</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.box {
+    width: 100%;
+    max-width: 400px;
+    background: white;
+    padding: 30px 22px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.12);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+}
+
+#loginBtn {
+    background: #2563eb;
+    color: white;
+}
+
+#createBtn {
+    background: #16a34a;
+    color: white;
+}
+
+#message {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+    min-height: 20px;
+    word-break: break-word;
+}
+
+.ref-note {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: -8px;
+    margin-bottom: 12px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Account Login</h2>
+
+<input
+    type="text"
+    id="name"
+    placeholder="اپنا نام لکھیں"
+>
+
+<input
+    type="email"
+    id="email"
+    placeholder="Email لکھیں"
+    autocomplete="email"
+>
+
+<input
+    type="password"
+    id="password"
+    placeholder="Password لکھیں"
+    autocomplete="current-password"
+>
+
+<input
+    type="text"
+    id="referralCode"
+    placeholder="Referral Code (اگر ہے)"
+    autocomplete="off"
+>
+
+<div class="ref-note">
+Referral Code نہ ہو تو یہ خانہ خالی چھوڑ دیں۔
+</div>
+
+<button
+    id="loginBtn"
+    type="button"
+>
+Login
+</button>
+
+<button
+    id="createBtn"
+    type="button"
+>
+Create Account
+</button>
+
+<div id="message"></div>
+
+</div>
+
+
+<script type="module">
+
+import {
+
+    auth,
+    db,
+
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+
+    doc,
+    getDoc,
+    setDoc,
+
+    collection,
+    query,
+    where,
+    getDocs
+
+} from "./firebase.js";
+
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const nameInput =
+    document.getElementById("name");
+
+const emailInput =
+    document.getElementById("email");
+
+const passwordInput =
+    document.getElementById("password");
+
+const referralCodeInput =
+    document.getElementById("referralCode");
+
+const loginBtn =
+    document.getElementById("loginBtn");
+
+const createBtn =
+    document.getElementById("createBtn");
+
+const message =
+    document.getElementById("message");
+
+
+/* =========================
+   LOGIN
+========================= */
+
+loginBtn.addEventListener(
+    "click",
+    async function () {
+
+        const email =
+            emailInput.value.trim();
+
+        const password =
+            passwordInput.value;
+
+
+        if (!email || !password) {
+
+            message.innerText =
+                "Email اور Password لکھیں۔";
+
+            return;
+        }
+
+
+        loginBtn.disabled = true;
+
+        loginBtn.innerText =
+            "Logging in...";
+
+
+        try {
+
+            await signInWithEmailAndPassword(
+                auth,
+                email,
+                password
+            );
+
+
+            window.location.href =
+                "dashboard.html";
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            message.innerText =
+                error.code +
+                " : " +
+                error.message;
+
+
+            loginBtn.disabled = false;
+
+            loginBtn.innerText =
+                "Login";
+        }
+
+    }
+);
+
+
+/* =========================
+   FIND REFERRER
+========================= */
+
+async function findReferrer(
+    enteredCode
+) {
+
+    const rawCode =
+        enteredCode.trim();
+
+    const lowerCode =
+        rawCode.toLowerCase();
+
+
+    /* =========================
+       1. referralCodes collection
+    ========================= */
+
+    const codesToCheck = [];
+
+    if (rawCode) {
+        codesToCheck.push(rawCode);
+    }
+
+    if (
+        lowerCode &&
+        lowerCode !== rawCode
+    ) {
+        codesToCheck.push(lowerCode);
+    }
+
+
+    for (
+        const code of codesToCheck
+    ) {
+
+        const referralRef =
+            doc(
+                db,
+                "referralCodes",
+                code
+            );
+
+
+        const referralSnap =
+            await getDoc(
+                referralRef
+            );
+
+
+        if (
+            referralSnap.exists()
+        ) {
+
+            const data =
+                referralSnap.data();
+
+
+            if (data.uid) {
+
+                return {
+                    uid: data.uid,
+                    code: code
+                };
+
+            }
+
+        }
+
+    }
+
+
+    /* =========================
+       2. users collection fallback
+       یہ پرانے users کے لیے ہے
+    ========================= */
+
+    const usersRef =
+        collection(
+            db,
+            "users"
+        );
+
+
+    /* پہلے exact code */
+
+    let userQuery =
+        query(
+            usersRef,
+            where(
+                "referralCode",
+                "==",
+                rawCode
+            )
+        );
+
+
+    let userSnap =
+        await getDocs(
+            userQuery
+        );
+
+
+    if (!userSnap.empty) {
+
+        const foundUser =
+            userSnap.docs[0];
+
+
+        return {
+            uid: foundUser.id,
+            code: rawCode
+        };
+
+    }
+
+
+    /* پھر lowercase code */
+
+    if (
+        lowerCode &&
+        lowerCode !== rawCode
+    ) {
+
+        userQuery =
+            query(
+                usersRef,
+                where(
+                    "referralCode",
+                    "==",
+                    lowerCode
+                )
+            );
+
+
+        userSnap =
+            await getDocs(
+                userQuery
+            );
+
+
+        if (!userSnap.empty) {
+
+            const foundUser =
+                userSnap.docs[0];
+
+
+            return {
+                uid: foundUser.id,
+                code: lowerCode
+            };
+
+        }
+
+    }
+
+
+    return null;
+
+}
+
+
+/* =========================
+   CREATE ACCOUNT
+========================= */
+
+createBtn.addEventListener(
+    "click",
+    async function () {
+
+        const userName =
+            nameInput.value.trim();
+
+        const email =
+            emailInput.value.trim();
+
+        const password =
+            passwordInput.value;
+
+        const enteredReferralCode =
+            referralCodeInput.value.trim();
+
+
+        /* NAME */
+
+        if (!userName) {
+
+            message.innerText =
+                "اپنا نام لکھیں۔";
+
+            return;
+        }
+
+
+        /* EMAIL */
+
+        if (!email) {
+
+            message.innerText =
+                "Email لکھیں۔";
+
+            return;
+        }
+
+
+        /* PASSWORD */
+
+        if (!password) {
+
+            message.innerText =
+                "Password لکھیں۔";
+
+            return;
+        }
+
+
+        if (
+            password.length < 6
+        ) {
+
+            message.innerText =
+                "Password کم از کم 6 characters کا ہونا چاہیے۔";
+
+            return;
+        }
+
+
+        createBtn.disabled = true;
+
+        createBtn.innerText =
+            "Creating...";
+
+        message.innerText = "";
+
+
+        try {
+
+            /* =========================
+               REFERRAL CHECK
+            ========================= */
+
+            let referrerUID = null;
+
+            let usedReferralCode = null;
+
+
+            if (
+                enteredReferralCode
+            ) {
+
+                message.innerText =
+                    "Referral Code چیک ہو رہا ہے...";
+
+
+                const referrer =
+                    await findReferrer(
+                        enteredReferralCode
+                    );
+
+
+                if (!referrer) {
+
+                    message.innerText =
+                        "❌ Referral Code غلط ہے۔";
+
+                    createBtn.disabled =
+                        false;
+
+                    createBtn.innerText =
+                        "Create Account";
+
+                    return;
+                }
+
+
+                referrerUID =
+                    referrer.uid;
+
+                usedReferralCode =
+                    referrer.code;
+
+            }
+
+
+            /* =========================
+               CREATE FIREBASE ACCOUNT
+            ========================= */
+
+            message.innerText =
+                "Account بنایا جا رہا ہے...";
+
+
+            const result =
+                await createUserWithEmailAndPassword(
+                    auth,
+                    email,
+                    password
+                );
+
+
+            const user =
+                result.user;
+
+
+            /* =========================
+               NEW REFERRAL CODE
+            ========================= */
+
+            const newReferralCode =
+                user.uid
+                    .substring(0, 8)
+                    .toLowerCase();
+
+
+            /* =========================
+               USER DATA
+            ========================= */
+
+            const userData = {
+
+                name:
+                    userName,
+
+                email:
+                    email,
+
+                balance:
+                    0,
+
+                dailyEarning:
+                    0,
+
+                referralCode:
+                    newReferralCode,
+
+                referralCount:
+                    0
+
+            };
+
+
+            /* اگر referral استعمال ہوا */
+
+            if (referrerUID) {
+
+                userData.referredBy =
+                    usedReferralCode;
+
+            }
+
+
+            /* =========================
+               SAVE USER
+               merge = true
+               پرانا data محفوظ
+            ========================= */
+
+            await setDoc(
+
+                doc(
+                    db,
+                    "users",
+                    user.uid
+                ),
+
+                userData,
+
+                {
+                    merge: true
+                }
+
+            );
+
+
+            /* =========================
+               SAVE REFERRAL CODE
+            ========================= */
+
+            await setDoc(
+
+                doc(
+                    db,
+                    "referralCodes",
+                    newReferralCode
+                ),
+
+                {
+                    uid:
+                        user.uid
+                },
+
+                {
+                    merge: true
+                }
+
+            );
+
+
+            /* =========================
+               UPDATE REFERRER
+            ========================= */
+
+            if (referrerUID) {
+
+                const referrerRef =
+                    doc(
+                        db,
+                        "users",
+                        referrerUID
+                    );
+
+
+                const referrerSnap =
+                    await getDoc(
+                        referrerRef
+                    );
+
+
+                if (
+                    referrerSnap.exists()
+                ) {
+
+                    const referrerData =
+                        referrerSnap.data();
+
+
+                    const oldCount =
+                        Number(
+                            referrerData.referralCount || 0
+                        );
+
+
+                    await setDoc(
+
+                        referrerRef,
+
+                        {
+                            referralCount:
+                                oldCount + 1
+                        },
+
+                        {
+                            merge: true
+                        }
+
+                    );
+
+                }
+
+            }
+
+
+            /* =========================
+               SUCCESS
+            ========================= */
+
+            message.innerText =
+                "✅ Account کامیابی سے بن گیا!";
+
+
+            createBtn.innerText =
+                "Created!";
+
+
+            setTimeout(
+                function () {
+
+                    window.location.replace(
+                        "./dashboard.html"
+                    );
+
+                },
+                1000
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "CREATE ACCOUNT ERROR:",
+                error
+            );
+
+
+            message.innerText =
+                error.code +
+                " : " +
+                error.message;
+
+
+            createBtn.disabled =
+                false;
+
+            createBtn.innerText =
+                "Create Account";
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>

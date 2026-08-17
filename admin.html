@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    padding:20px 12px;
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
+    color:#222;
+}
+
+.box{
+    max-width:650px;
+    margin:auto;
+    background:white;
+    padding:22px;
+    border-radius:18px;
+    box-shadow:0 5px 20px rgba(0,0,0,.10);
+}
+
+h1{text-align:center;margin:5px 0 30px}
+h2{text-align:center;margin:25px 0 15px}
+
+hr{
+    border:none;
+    border-top:1px solid #ddd;
+    margin:30px 0;
+}
+
+input,select{
+    width:100%;
+    padding:14px;
+    margin:6px 0 10px;
+    border:1px solid #ddd;
+    border-radius:9px;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:9px;
+    border:none;
+    border-radius:9px;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:disabled{opacity:.6}
+
+.check,.refresh{background:#2563eb}
+.add,.approve{background:#16a34a}
+.subtract,.reject{background:#dc2626}
+.save{background:#7c3aed}
+.daily{background:#0891b2}
+
+.balance-box{
+    margin:18px 0;
+    padding:20px;
+    background:#16a34a;
+    color:white;
+    border-radius:14px;
+    text-align:center;
+}
+
+.balance-title{font-size:18px}
+
+.balance{
+    font-size:38px;
+    font-weight:bold;
+    margin-top:8px;
+}
+
+.settings{
+    padding:18px;
+    background:#f1f5f9;
+    border-radius:14px;
+}
+
+.current{
+    text-align:center;
+    font-size:18px;
+    margin-bottom:10px;
+}
+
+.request-section{
+    padding:15px;
+    background:#f8fafc;
+    border-radius:14px;
+}
+
+.request-card,
+.withdraw-card,
+.package-setting{
+    background:white;
+    border:1px solid #e2e8f0;
+    border-radius:12px;
+    padding:15px;
+    margin-top:12px;
+}
+
+.request-info,
+.withdraw-info{
+    line-height:1.8;
+    word-break:break-word;
+}
+
+.package-money{
+    font-size:24px;
+    font-weight:bold;
+    color:#16a34a;
+    margin:10px 0;
+}
+
+.withdraw-section{
+    padding:15px;
+    background:#fff7ed;
+    border-radius:14px;
+}
+
+.payment-box{
+    margin-top:12px;
+    padding:12px;
+    background:#f8fafc;
+    border-radius:10px;
+    border:1px solid #e2e8f0;
+    line-height:1.8;
+}
+
+.payment-title{
+    font-weight:bold;
+    margin-bottom:6px;
+}
+
+.pending{
+    color:#d97706;
+    font-weight:bold;
+}
+
+.success{
+    color:#16a34a;
+    font-weight:bold;
+}
+
+.rejected{
+    color:#dc2626;
+    font-weight:bold;
+}
+
+.empty{
+    text-align:center;
+    color:#64748b;
+    padding:18px 5px;
+}
+
+.package-setting-title{
+    font-size:18px;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+
+.package-setting-current{
+    color:#475569;
+    margin-bottom:8px;
+}
+
+.setting-row{
+    display:flex;
+    gap:8px;
+    align-items:center;
+}
+
+.setting-row input{
+    margin:0;
+    flex:1;
+}
+
+.setting-row button{
+    width:130px;
+    margin:0;
+}
+
+#message{
+    text-align:center;
+    margin-top:20px;
+    font-size:16px;
+    font-weight:bold;
+    word-break:break-word;
+}
+
+@media(max-width:500px){
+    .setting-row{
+        display:block;
+    }
+
+    .setting-row button{
+        width:100%;
+        margin-top:8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>🛠️ Admin Panel</h1>
+
+<!-- USER BALANCE -->
+
+<h2>💰 User Balance</h2>
+
+<input type="text" id="uid" placeholder="User UID">
+
+<button class="check" id="checkBtn">
+🔍 Check Balance
+</button>
+
+<div class="balance-box">
+<div class="balance-title">Current Balance</div>
+<div class="balance">
+Rs. <span id="balance">0</span>
+</div>
+</div>
+
+<input type="number" id="amount" placeholder="Enter Amount" min="1">
+
+<button class="add" id="addBtn">
+➕ Add Balance
+</button>
+
+<button class="subtract" id="subtractBtn">
+➖ Subtract Balance
+</button>
+
+<hr>
+
+<!-- PACKAGE REQUESTS -->
+
+<h2>📦 Package Requests</h2>
+
+<div class="request-section">
+
+<button class="refresh" id="refreshPackagesBtn">
+🔄 Refresh Package Requests
+</button>
+
+<div id="packageRequestsList">
+<div class="empty">Loading package requests...</div>
+</div>
+
+</div>
+
+<hr>
+
+<!-- WITHDRAWALS -->
+
+<h2>💸 Withdrawal Requests</h2>
+
+<div class="withdraw-section">
+
+<button class="refresh" id="refreshWithdrawalsBtn">
+🔄 Refresh Withdrawals
+</button>
+
+<div id="withdrawalsList">
+<div class="empty">Loading withdrawal requests...</div>
+</div>
+
+</div>
+
+<hr>
+
+<!-- PACKAGE REFERRAL COMMISSION -->
+
+<h2>👥 Package-wise Referral Commission</h2>
+
+<div class="settings">
+
+<p style="line-height:1.6;color:#64748b">
+ہر package کی referral commission الگ set کریں۔
+User کا package approve ہونے پر اسی package کی commission
+اس کے referrer کو automatically ملے گی۔
+</p>
+
+<div id="packageReferralSettings">
+Loading settings...
+</div>
+
+</div>
+
+<hr>
+
+<!-- DAILY SETTING -->
+
+<h2>📅 Daily Earning Setting</h2>
+
+<div class="settings">
+
+<div class="current">
+Current Default Daily Earning:
+<strong>
+Rs. <span id="currentDaily">0</span>
+</strong>
+</div>
+
+<input
+type="number"
+id="dailyAmount"
+placeholder="Enter Default Daily Earning"
+min="0"
+>
+
+<button class="daily" id="saveDailyBtn">
+💾 Save Daily Earning
+</button>
+
+</div>
+
+<div id="message"></div>
+
+</div>
+
+<script type="module">
+
+import {
+    db,
+    doc,
+    getDoc,
+    setDoc,
+    updateDoc,
+    collection,
+    getDocs,
+    runTransaction,
+    serverTimestamp
+} from "./firebase.js";
+
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const uidInput =
+document.getElementById("uid");
+
+const amountInput =
+document.getElementById("amount");
+
+const checkBtn =
+document.getElementById("checkBtn");
+
+const addBtn =
+document.getElementById("addBtn");
+
+const subtractBtn =
+document.getElementById("subtractBtn");
+
+const balanceElement =
+document.getElementById("balance");
+
+const message =
+document.getElementById("message");
+
+const packageRequestsList =
+document.getElementById("packageRequestsList");
+
+const refreshPackagesBtn =
+document.getElementById("refreshPackagesBtn");
+
+const withdrawalsList =
+document.getElementById("withdrawalsList");
+
+const refreshWithdrawalsBtn =
+document.getElementById("refreshWithdrawalsBtn");
+
+const packageReferralSettings =
+document.getElementById(
+    "packageReferralSettings"
+);
+
+const dailyAmountInput =
+document.getElementById("dailyAmount");
+
+const currentDaily =
+document.getElementById("currentDaily");
+
+const saveDailyBtn =
+document.getElementById("saveDailyBtn");
+
+
+/* =========================
+   PACKAGES
+========================= */
+
+const packages = {
+
+    1250:83.33,
+    2500:166.67,
+    5000:333.33,
+    10000:666.67,
+    20000:1333.33,
+    50000:3333.33,
+    100000:6666.67,
+    500000:33333.33
+
+};
+
+
+/* =========================
+   MONEY
+========================= */
+
+function formatMoney(amount){
+
+    return Number(
+        amount || 0
+    ).toLocaleString("en-PK");
+
+}
+
+
+/* =========================
+   MESSAGE
+========================= */
+
+function showMessage(text){
+
+    message.textContent =
+        text;
+
+}
+
+
+/* =========================
+   CHECK BALANCE
+========================= */
+
+checkBtn.onclick =
+async function(){
+
+    const uid =
+        uidInput.value.trim();
+
+    if(!uid){
+
+        showMessage(
+            "❌ User UID likho"
+        );
+
+        return;
+    }
+
+    try{
+
+        checkBtn.disabled =
+            true;
+
+        checkBtn.textContent =
+            "Checking...";
+
+        const snap =
+            await getDoc(
+                doc(db,"users",uid)
+            );
+
+        if(!snap.exists()){
+
+            balanceElement.textContent =
+                "0";
+
+            showMessage(
+                "❌ User nahi mila"
+            );
+
+            return;
+        }
+
+        balanceElement.textContent =
+            formatMoney(
+                snap.data().balance || 0
+            );
+
+        showMessage(
+            "✅ Balance loaded"
+        );
+
+    }
+    catch(error){
+
+        showMessage(
+            "❌ " + error.message
+        );
+
+    }
+    finally{
+
+        checkBtn.disabled =
+            false;
+
+        checkBtn.textContent =
+            "🔍 Check Balance";
+
+    }
+
+};
+
+
+/* =========================
+   ADD BALANCE
+========================= */
+
+addBtn.onclick =
+async function(){
+
+    const uid =
+        uidInput.value.trim();
+
+    const amount =
+        Number(amountInput.value);
+
+    if(!uid){
+
+        showMessage(
+            "❌ Pehle UID likho"
+        );
+
+        return;
+    }
+
+    if(!amount || amount <= 0){
+
+        showMessage(
+            "❌ Valid amount likho"
+        );
+
+        return;
+    }
+
+    try{
+
+        addBtn.disabled =
+            true;
+
+        addBtn.textContent =
+            "Adding...";
+
+        const userRef =
+            doc(db,"users",uid);
+
+        const snap =
+            await getDoc(userRef);
+
+        if(!snap.exists()){
+
+            showMessage(
+                "❌ User nahi mila"
+            );
+
+            return;
+        }
+
+        const oldBalance =
+            Number(
+                snap.data().balance || 0
+            );
+
+        const newBalance =
+            oldBalance + amount;
+
+        await updateDoc(
+            userRef,
+            {
+                balance:newBalance
+            }
+        );
+
+        balanceElement.textContent =
+            formatMoney(newBalance);
+
+        amountInput.value = "";
+
+        showMessage(
+            "✅ Rs. " +
+            formatMoney(amount) +
+            " Add ho gaya"
+        );
+
+    }
+    catch(error){
+
+        showMessage(
+            "❌ " + error.message
+        );
+
+    }
+    finally{
+
+        addBtn.disabled =
+            false;
+
+        addBtn.textContent =
+            "➕ Add Balance";
+
+    }
+
+};
+
+
+/* =========================
+   SUBTRACT BALANCE
+========================= */
+
+subtractBtn.onclick =
+async function(){
+
+    const uid =
+        uidInput.value.trim();
+
+    const amount =
+        Number(amountInput.value);
+
+    if(!uid){
+
+        showMessage(
+            "❌ Pehle UID likho"
+        );
+
+        return;
+    }
+
+    if(!amount || amount <= 0){
+
+        showMessage(
+            "❌ Valid amount likho"
+        );
+
+        return;
+    }
+
+    try{
+
+        subtractBtn.disabled =
+            true;
+
+        subtractBtn.textContent =
+            "Subtracting...";
+
+        const userRef =
+            doc(db,"users",uid);
+
+        const snap =
+            await getDoc(userRef);
+
+        if(!snap.exists()){
+
+            showMessage(
+                "❌ User nahi mila"
+            );
+
+            return;
+        }
+
+        const oldBalance =
+            Number(
+                snap.data().balance || 0
+            );
+
+        if(amount > oldBalance){
+
+            showMessage(
+                "❌ Balance itna nahi hai"
+            );
+
+            return;
+        }
+
+        const newBalance =
+            oldBalance - amount;
+
+        await updateDoc(
+            userRef,
+            {
+                balance:newBalance
+            }
+        );
+
+        balanceElement.textContent =
+            formatMoney(newBalance);
+
+        amountInput.value = "";
+
+        showMessage(
+            "✅ Rs. " +
+            formatMoney(amount) +
+            " Subtract ho gaya"
+        );
+
+    }
+    catch(error){
+
+        showMessage(
+            "❌ " + error.message
+        );
+
+    }
+    finally{
+
+        subtractBtn.disabled =
+            false;
+
+        subtractBtn.textContent =
+            "➖ Subtract Balance";
+
+    }
+
+};
+
+
+/* =========================
+   LOAD REFERRAL SETTINGS
+========================= */
+
+async function loadPackageReferralSettings(){
+
+    packageReferralSettings.innerHTML =
+        "Loading settings...";
+
+    try{
+
+        const settingRef =
+            doc(
+                db,
+                "settings",
+                "packageReferral"
+            );
+
+        const snap =
+            await getDoc(settingRef);
+
+        let settings = {};
+
+        if(snap.exists()){
+
+            settings =
+                snap.data() || {};
+
+        }
+
+        packageReferralSettings.innerHTML = "";
+
+        Object.keys(packages).forEach(
+            amount => {
+
+                const commission =
+                    Number(
+                        settings[amount] ?? 0
+                    );
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+                card.className =
+                    "package-setting";
+
+                card.innerHTML = `
+
+                    <div class="package-setting-title">
+                        📦 Package Rs. ${formatMoney(amount)}
+                    </div>
+
+                    <div class="package-setting-current">
+                        Current Referral Commission:
+                        <b>
+                            Rs. ${formatMoney(commission)}
+                        </b>
+                    </div>
+
+                    <div class="setting-row">
+
+                        <input
+                            type="number"
+                            min="0"
+                            id="ref_${amount}"
+                            value="${commission}"
+                        >
+
+                        <button
+                            class="save"
+                            data-package="${amount}"
+                        >
+                            💾 Save
+                        </button>
+
+                    </div>
+
+                `;
+
+                packageReferralSettings.appendChild(
+                    card
+                );
+
+            }
+        );
+
+
+        packageReferralSettings
+        .querySelectorAll("button[data-package]")
+        .forEach(
+            button => {
+
+                button.onclick =
+                async function(){
+
+                    const amount =
+                        Number(
+                            button.dataset.package
+                        );
+
+                    const input =
+                        document.getElementById(
+                            "ref_" + amount
+                        );
+
+                    const commission =
+                        Number(
+                            input.value
+                        );
+
+                    if(
+                        isNaN(commission) ||
+                        commission < 0
+                    ){
+
+                        showMessage(
+                            "❌ Valid commission likho"
+                        );
+
+                        return;
+                    }
+
+                    try{
+
+                        button.disabled =
+                            true;
+
+                        button.textContent =
+                            "Saving...";
+
+                        await setDoc(
+
+                            doc(
+                                db,
+                                "settings",
+                                "packageReferral"
+                            ),
+
+                            {
+                                [amount]:
+                                    commission
+                            },
+
+                            {
+                                merge:true
+                            }
+
+                        );
+
+                        showMessage(
+                            "✅ Rs. " +
+                            formatMoney(amount) +
+                            " package ki referral commission save ho gayi."
+                        );
+
+                        await loadPackageReferralSettings();
+
+                    }
+                    catch(error){
+
+                        showMessage(
+                            "❌ " +
+                            error.message
+                        );
+
+                    }
+
+                };
+
+            }
+        );
+
+    }
+    catch(error){
+
+        packageReferralSettings.innerHTML =
+            "❌ " + error.message;
+
+    }
+
+}
+
+
+/* =========================
+   LOAD PACKAGE REQUESTS
+========================= */
+
+async function loadPackageRequests(){
+
+    packageRequestsList.innerHTML =
+        `<div class="empty">Loading package requests...</div>`;
+
+    try{
+
+        const snapshot =
+            await getDocs(
+                collection(
+                    db,
+                    "packageRequests"
+                )
+            );
+
+        packageRequestsList.innerHTML = "";
+
+        if(snapshot.empty){
+
+            packageRequestsList.innerHTML =
+                `<div class="empty">No package requests.</div>`;
+
+            return;
+        }
+
+        let requests = [];
+
+        snapshot.forEach(
+            item => {
+
+                requests.push({
+                    id:item.id,
+                    ...item.data()
+                });
+
+            }
+        );
+
+        requests.sort(
+            (a,b)=>{
+
+                const aTime =
+                    a.createdAt &&
+                    typeof a.createdAt.toMillis ===
+                    "function"
+                    ? a.createdAt.toMillis()
+                    : 0;
+
+                const bTime =
+                    b.createdAt &&
+                    typeof b.createdAt.toMillis ===
+                    "function"
+                    ? b.createdAt.toMillis()
+                    : 0;
+
+                return bTime-aTime;
+
+            }
+        );
+
+
+        requests.forEach(
+            request => {
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+                card.className =
+                    "request-card";
+
+                const amount =
+                    Number(
+                        request.packageAmount || 0
+                    );
+
+                const daily =
+                    Number(
+                        request.dailyEarning ||
+                        packages[amount] ||
+                        0
+                    );
+
+                const status =
+                    request.status ||
+                    "pending";
+
+                let statusHTML = "";
+
+                if(status === "pending"){
+
+                    statusHTML =
+                    `<span class="pending">
+                        ⏳ Pending Approval
+                    </span>`;
+
+                }
+                else if(status === "approved"){
+
+                    statusHTML =
+                    `<span class="success">
+                        ✅ Approved
+                    </span>`;
+
+                }
+                else{
+
+                    statusHTML =
+                    `<span class="rejected">
+                        ❌ Rejected
+                    </span>`;
+
+                }
+
+                card.innerHTML = `
+
+                    <div class="request-info">
+
+                        <b>👤 Name:</b>
+                        ${request.name || "N/A"}
+
+                        <br>
+
+                        <b>📧 Email:</b>
+                        ${request.email || "N/A"}
+
+                        <br><br>
+
+                        <b>🆔 UID:</b><br>
+                        ${request.uid || "N/A"}
+
+                        <br><br>
+
+                        <div class="package-money">
+                            💰 Rs. ${formatMoney(amount)}
+                        </div>
+
+                        <b>🎁 Daily Earning:</b>
+                        Rs. ${formatMoney(daily)}
+
+                        <br><br>
+
+                        <b>📌 Status:</b>
+                        ${statusHTML}
+
+                    </div>
+
+                `;
+
+
+                if(status === "pending"){
+
+                    const approve =
+                        document.createElement(
+                            "button"
+                        );
+
+                    approve.className =
+                        "approve";
+
+                    approve.textContent =
+                        "✅ Approve Package";
+
+                    approve.onclick =
+                        ()=>approvePackage(
+                            request.id
+                        );
+
+                    card.appendChild(
+                        approve
+                    );
+
+
+                    const reject =
+                        document.createElement(
+                            "button"
+                        );
+
+                    reject.className =
+                        "reject";
+
+                    reject.textContent =
+                        "❌ Reject Package";
+
+                    reject.onclick =
+                        ()=>rejectPackage(
+                            request.id
+                        );
+
+                    card.appendChild(
+                        reject
+                    );
+
+                }
+
+                packageRequestsList.appendChild(
+                    card
+                );
+
+            }
+        );
+
+    }
+    catch(error){
+
+        packageRequestsList.innerHTML =
+        `<div class="empty">
+            ❌ Error: ${error.message}
+        </div>`;
+
+    }
+
+}
+
+
+/* =========================
+   APPROVE PACKAGE
+========================= */
+
+async function approvePackage(requestId){
+
+    if(
+        !confirm(
+            "Payment verify kar li hai? Package approve karein?"
+        )
+    ){
+        return;
+    }
+
+    try{
+
+        const requestRef =
+            doc(
+                db,
+                "packageRequests",
+                requestId
+            );
+
+
+        await runTransaction(
+            db,
+            async transaction => {
+
+                /* READS FIRST */
+
+                const requestSnap =
+                    await transaction.get(
+                        requestRef
+                    );
+
+                if(!requestSnap.exists()){
+
+                    throw new Error(
+                        "Package request nahi mili."
+                    );
+
+                }
+
+                const request =
+                    requestSnap.data();
+
+                if(
+                    request.status !==
+                    "pending"
+                ){
+
+                    throw new Error(
+                        "Ye request already process ho chuki hai."
+                    );
+
+                }
+
+                const uid =
+                    request.uid;
+
+                const amount =
+                    Number(
+                        request.packageAmount || 0
+                    );
+
+                const daily =
+                    Number(
+                        request.dailyEarning ||
+                        packages[amount] ||
+                        0
+                    );
+
+                if(
+                    !uid ||
+                    amount <= 0 ||
+                    daily <= 0
+                ){
+
+                    throw new Error(
+                        "Invalid package request."
+                    );
+
+                }
+
+
+                const userRef =
+                    doc(
+                        db,
+                        "users",
+                        uid
+                    );
+
+                const userSnap =
+                    await transaction.get(
+                        userRef
+                    );
+
+                if(!userSnap.exists()){
+
+                    throw new Error(
+                        "User nahi mila."
+                    );
+
+                }
+
+                const userData =
+                    userSnap.data();
+
+
+                /*
+                 * IMPORTANT:
+                 * Active package ko reject nahi karenge.
+                 * User multiple packages rakh sakta hai.
+                 */
+
+
+                /* REFERRAL */
+
+                const referredBy =
+                    userData.referredBy || "";
+
+                let referrerRef = null;
+                let referrerSnap = null;
+
+                let commission = 0;
+
+
+                if(referredBy){
+
+                    referrerRef =
+                        doc(
+                            db,
+                            "users",
+                            referredBy
+                        );
+
+                    referrerSnap =
+                        await transaction.get(
+                            referrerRef
+                        );
+
+
+                    const referralSettingsRef =
+                        doc(
+                            db,
+                            "settings",
+                            "packageReferral"
+                        );
+
+                    const settingsSnap =
+                        await transaction.get(
+                            referralSettingsRef
+                        );
+
+
+                    if(
+                        settingsSnap.exists()
+                    ){
+
+                        const settings =
+                            settingsSnap.data();
+
+                        commission =
+                            Number(
+                                settings[amount] ?? 0
+                            );
+
+                    }
+
+                }
+
+
+                /* USER PACKAGE */
+
+                const userPackageRef =
+                    doc(
+                        collection(
+                            db,
+                            "userPackages"
+                        )
+                    );
+
+
+                transaction.set(
+
+                    userPackageRef,
+
+                    {
+
+                        uid:
+                            uid,
+
+                        packageAmount:
+                            amount,
+
+                        dailyEarning:
+                            daily,
+
+                        status:
+                            "active",
+
+                        sourceRequestId:
+                            requestId,
+
+                        activatedAt:
+                            serverTimestamp(),
+
+                        lastEarningAt:
+                            serverTimestamp()
+
+                    }
+
+                );
+
+
+                /*
+                 * Keep old fields for compatibility.
+                 * They are NOT used to limit multiple packages.
+                 */
+
+                transaction.update(
+
+                    userRef,
+
+                    {
+
+                        packageStatus:
+                            "active",
+
+                        packageAmount:
+                            amount,
+
+                        dailyEarning:
+                            daily,
+
+                        lastDailyEarning:
+                            serverTimestamp()
+
+                    }
+
+                );
+
+
+                /* REFERRER COMMISSION */
+
+                if(
+                    referrerRef &&
+                    referrerSnap &&
+                    referrerSnap.exists() &&
+                    commission > 0
+                ){
+
+                    const referrerData =
+                        referrerSnap.data();
+
+                    const oldBalance =
+                        Number(
+                            referrerData.balance || 0
+                        );
+
+                    const oldReferral =
+                        Number(
+                            referrerData.referralEarnings || 0
+                        );
+
+                    const oldTotal =
+                        Number(
+                            referrerData.totalReferralEarnings || 0
+                        );
+
+
+                    transaction.update(
+
+                        referrerRef,
+
+                        {
+
+                            balance:
+                                oldBalance +
+                                commission,
+
+                            referralEarnings:
+                                oldReferral +
+                                commission,
+
+                            totalReferralEarnings:
+                                oldTotal +
+                                commission
+
+                        }
+
+                    );
+
+                }
+
+
+                /* REQUEST APPROVED */
+
+                transaction.update(
+
+                    requestRef,
+
+                    {
+
+                        status:
+                            "approved",
+
+                        approvedAt:
+                            serverTimestamp(),
+
+                        referralCommission:
+                            commission
+
+                    }
+
+                );
+
+            }
+        );
+
+
+        showMessage(
+            "✅ Package approved. Referral commission automatically process ho gayi."
+        );
+
+        await loadPackageRequests();
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        showMessage(
+            "❌ " + error.message
+        );
+
+    }
+
+}
+
+
+/* =========================
+   REJECT PACKAGE
+========================= */
+
+async function rejectPackage(requestId){
+
+    if(
+        !confirm(
+            "Is package request ko reject karna hai?"
+        )
+    ){
+        return;
+    }
+
+    try{
+
+        const requestRef =
+            doc(
+                db,
+                "packageRequests",
+                requestId
+            );
+
+        const snap =
+            await getDoc(
+                requestRef
+            );
+
+        if(!snap.exists()){
+
+            throw new Error(
+                "Request nahi mili."
+            );
+
+        }
+
+        if(
+            snap.data().status !==
+            "pending"
+        ){
+
+            throw new Error(
+                "Ye request already process ho chuki hai."
+            );
+
+        }
+
+        await updateDoc(
+
+            requestRef,
+
+            {
+
+                status:
+                    "rejected",
+
+                rejectedAt:
+                    serverTimestamp()
+
+            }
+
+        );
+
+        showMessage(
+            "❌ Package request rejected."
+        );
+
+        await loadPackageRequests();
+
+    }
+    catch(error){
+
+        showMessage(
+            "❌ " + error.message
+        );
+
+    }
+
+}
+
+
+/* =========================
+   LOAD WITHDRAWALS
+========================= */
+
+async function loadWithdrawals(){
+
+    withdrawalsList.innerHTML =
+        `<div class="empty">
+            Loading withdrawal requests...
+        </div>`;
+
+    try{
+
+        const snapshot =
+            await getDocs(
+                collection(
+                    db,
+                    "withdrawals"
+                )
+            );
+
+        withdrawalsList.innerHTML = "";
+
+        if(snapshot.empty){
+
+            withdrawalsList.innerHTML =
+                `<div class="empty">
+                    No withdrawal requests.
+                </div>`;
+
+            return;
+        }
+
+        let requests = [];
+
+        snapshot.forEach(
+            item => {
+
+                requests.push({
+                    id:item.id,
+                    ...item.data()
+                });
+
+            }
+        );
+
+
+        requests.sort(
+            (a,b)=>{
+
+                const aTime =
+                    a.createdAt &&
+                    typeof a.createdAt.toMillis ===
+                    "function"
+                    ? a.createdAt.toMillis()
+                    : 0;
+
+                const bTime =
+                    b.createdAt &&
+                    typeof b.createdAt.toMillis ===
+                    "function"
+                    ? b.createdAt.toMillis()
+                    : 0;
+
+                return bTime-aTime;
+
+            }
+        );
+
+
+        requests.forEach(
+            request => {
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+                card.className =
+                    "withdraw-card";
+
+
+                const amount =
+                    Number(
+                        request.amount || 0
+                    );
+
+                const status =
+                    request.status ||
+                    "pending";
+
+
+                let statusHTML = "";
+
+                if(status === "pending"){
+
+                    statusHTML =
+                    `<span class="pending">
+                        ⏳ Pending
+                    </span>`;
+
+                }
+                else if(status === "successful"){
+
+                    statusHTML =
+                    `<span class="success">
+                        ✅ Successful
+                    </span>`;
+
+                }
+                else{
+
+                    statusHTML =
+                    `<span class="rejected">
+                        ❌ Rejected
+                    </span>`;
+
+                }
+
+
+                card.innerHTML = `
+
+                    <div class="withdraw-info">
+
+                        <b>👤 User UID:</b><br>
+                        ${request.uid || "N/A"}
+
+                        <br><br>
+
+                        <b>💰 Amount:</b>
+                        Rs. ${formatMoney(amount)}
+
+                        <br><br>
+
+                        <b>📌 Status:</b>
+                        ${statusHTML}
+
+                    </div>
+
+                    <div class="payment-box">
+
+                        <div class="payment-title">
+                            💳 Payment Details
+                        </div>
+
+                        <b>Payment Method:</b>
+                        ${request.paymentMethod || "Not provided"}
+
+                        <br>
+
+                        <b>Account Number:</b>
+                        ${request.accountNumber || "Not provided"}
+
+                        <br>
+
+                        <b>Account Holder:</b>
+                        ${request.accountHolderName || "Not provided"}
+
+                    </div>
+
+                `;
+
+
+                if(status === "pending"){
+
+                    const approve =
+                        document.createElement(
+                            "button"
+                        );
+
+                    approve.className =
+                        "approve";
+
+                    approve.textContent =
+                        "✅ Payment Sent — Approve";
+
+                    approve.onclick =
+                        ()=>approveWithdrawal(
+                            request.id
+                        );
+
+                    card.appendChild(
+                        approve
+                    );
+
+
+                    const reject =
+                        document.createElement(
+                            "button"
+                        );
+
+                    reject.className =
+                        "reject";
+
+                    reject.textContent =
+                        "❌ Reject & Return Amount";
+
+                    reject.onclick =
+                        ()=>rejectWithdrawal(
+                            request.id
+                        );
+
+                    card.appendChild(
+                        reject
+                    );
+
+                }
+
+                withdrawalsList.appendChild(
+                    card
+                );
+
+            }
+        );
+
+    }
+    catch(error){
+
+        withdrawalsList.innerHTML =
+        `<div class="empty">
+            ❌ Error: ${error.message}
+        </div>`;
+
+    }
+
+}
+
+
+/* =========================
+   APPROVE WITHDRAWAL
+========================= */
+
+async function approveWithdrawal(id){
+
+    if(
+        !confirm(
+            "Kya user ko payment bhej di hai?"
+        )
+    ){
+        return;
+    }
+
+    try{
+
+        const ref =
+            doc(
+                db,
+                "withdrawals",
+                id
+            );
+
+        const snap =
+            await getDoc(ref);
+
+        if(!snap.exists()){
+
+            throw new Error(
+                "Withdrawal request nahi mili."
+            );
+
+        }
+
+        if(
+            snap.data().status !==
+            "pending"
+        ){
+
+            throw new Error(
+                "Ye withdrawal already process ho chuki hai."
+            );
+
+        }
+
+        await updateDoc(
+
+            ref,
+
+            {
+
+                status:
+                    "successful",
+
+                processedAt:
+                    serverTimestamp()
+
+            }
+
+        );
+
+        showMessage(
+            "✅ Withdrawal approved successfully."
+        );
+
+        await loadWithdrawals();
+
+    }
+    catch(error){
+
+        showMessage(
+            "❌ " + error.message
+        );
+
+    }
+
+}
+
+
+/* =========================
+   REJECT WITHDRAWAL
+========================= */
+
+async function rejectWithdrawal(id){
+
+    if(
+        !confirm(
+            "Reject karne par amount user ke balance mein wapas aa jayega. Continue?"
+        )
+    ){
+        return;
+    }
+
+    try{
+
+        const withdrawalRef =
+            doc(
+                db,
+                "withdrawals",
+                id
+            );
+
+
+        await runTransaction(
+
+            db,
+
+            async transaction => {
+
+                const withdrawalSnap =
+                    await transaction.get(
+                        withdrawalRef
+                    );
+
+                if(!withdrawalSnap.exists()){
+
+                    throw new Error(
+                        "Withdrawal request nahi mili."
+                    );
+
+                }
+
+                const data =
+                    withdrawalSnap.data();
+
+                if(
+                    data.status !==
+                    "pending"
+                ){
+
+                    throw new Error(
+                        "Ye withdrawal already process ho chuki hai."
+                    );
+
+                }
+
+                const uid =
+                    data.uid;
+
+                const amount =
+                    Number(
+                        data.amount || 0
+                    );
+
+                if(
+                    !uid ||
+                    amount <= 0
+                ){
+
+                    throw new Error(
+                        "Invalid withdrawal data."
+                    );
+
+                }
+
+                const userRef =
+                    doc(
+                        db,
+                        "users",
+                        uid
+                    );
+
+                const userSnap =
+                    await transaction.get(
+                        userRef
+                    );
+
+                if(!userSnap.exists()){
+
+                    throw new Error(
+                        "User nahi mila."
+                    );
+
+                }
+
+                const userData =
+                    userSnap.data();
+
+                const oldBalance =
+                    Number(
+                        userData.balance || 0
+                    );
+
+                const oldWithdrawn =
+                    Number(
+                        userData.withdrawnAmount || 0
+                    );
+
+
+                transaction.update(
+
+                    userRef,
+
+                    {
+
+                        balance:
+                            oldBalance +
+                            amount,
+
+                        withdrawnAmount:
+                            Math.max(
+                                0,
+                                oldWithdrawn -
+                                amount
+                            )
+
+                    }
+
+                );
+
+
+                transaction.update(
+
+                    withdrawalRef,
+
+                    {
+
+                        status:
+                            "rejected",
+
+                        processedAt:
+                            serverTimestamp()
+
+                    }
+
+                );
+
+            }
+
+        );
+
+
+        showMessage(
+            "❌ Withdrawal rejected aur amount return ho gaya."
+        );
+
+        await loadWithdrawals();
+
+    }
+    catch(error){
+
+        showMessage(
+            "❌ " + error.message
+        );
+
+    }
+
+}
+
+
+/* =========================
+   DAILY SETTING
+========================= */
+
+async function loadDaily(){
+
+    try{
+
+        const ref =
+            doc(
+                db,
+                "settings",
+                "daily"
+            );
+
+        const snap =
+            await getDoc(ref);
+
+        if(snap.exists()){
+
+            const amount =
+                Number(
+                    snap.data().amount ?? 0
+                );
+
+            currentDaily.textContent =
+                formatMoney(amount);
+
+            dailyAmountInput.value =
+                amount;
+
+        }
+        else{
+
+            currentDaily.textContent =
+                "0";
+
+            dailyAmountInput.value =
+                "0";
+
+        }
+
+    }
+    catch(error){
+
+        console.error(error);
+
+    }
+
+}
+
+
+saveDailyBtn.onclick =
+async function(){
+
+    const amount =
+        Number(
+            dailyAmountInput.value
+        );
+
+    if(
+        isNaN(amount) ||
+        amount < 0
+    ){
+
+        showMessage(
+            "❌ Valid daily earning likho"
+        );
+
+        return;
+    }
+
+    try{
+
+        saveDailyBtn.disabled =
+            true;
+
+        saveDailyBtn.textContent =
+            "Saving...";
+
+        await setDoc(
+
+            doc(
+                db,
+                "settings",
+                "daily"
+            ),
+
+            {
+                amount:amount
+            },
+
+            {
+                merge:true
+            }
+
+        );
+
+        currentDaily.textContent =
+            formatMoney(amount);
+
+        showMessage(
+            "✅ Daily earning setting save ho gayi."
+        );
+
+    }
+    catch(error){
+
+        showMessage(
+            "❌ " + error.message
+        );
+
+    }
+    finally{
+
+        saveDailyBtn.disabled =
+            false;
+
+        saveDailyBtn.textContent =
+            "💾 Save Daily Earning";
+
+    }
+
+};
+
+
+/* =========================
+   REFRESH
+========================= */
+
+refreshPackagesBtn.onclick =
+async function(){
+
+    refreshPackagesBtn.disabled =
+        true;
+
+    await loadPackageRequests();
+
+    refreshPackagesBtn.disabled =
+        false;
+
+};
+
+
+refreshWithdrawalsBtn.onclick =
+async function(){
+
+    refreshWithdrawalsBtn.disabled =
+        true;
+
+    await loadWithdrawals();
+
+    refreshWithdrawalsBtn.disabled =
+        false;
+
+};
+
+
+/* =========================
+   START
+========================= */
+
+loadPackageRequests();
+loadPackageReferralSettings();
+loadDaily();
+loadWithdrawals();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Reference</title>
+
+<style>
+
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f1f5f9;
+}
+
+.box {
+    max-width: 450px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+}
+
+.code {
+    background: #f1f5f9;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+}
+
+a {
+    display: block;
+    margin-top: 20px;
+    text-align: center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<div class="card">
+
+<h2>👥 Reference</h2>
+
+<p>Your Referral Code:</p>
+
+<div class="code" id="referralCode">
+Loading...
+</div>
+
+<button id="copyBtn">
+Copy Referral Code
+</button>
+
+<p id="message"></p>
+
+</div>
+
+<a href="dashboard.html">← Back to Dashboard</a>
+
+</div>
+
+<script type="module">
+
+import {
+    auth,
+    db,
+    onAuthStateChanged,
+    doc,
+    getDoc
+} from "./firebase.js";
+
+let code = "";
+
+onAuthStateChanged(auth, async (user) => {
+
+    if (!user) {
+        window.location.href = "index.html";
+        return;
+    }
+
+    const userDoc =
+        await getDoc(doc(db, "users", user.uid));
+
+    if (userDoc.exists()) {
+
+        const data = userDoc.data();
+
+        code = data.referralCode || user.uid.substring(0, 8);
+
+        document.getElementById("referralCode")
+            .textContent = code;
+    }
+
+});
+
+document.getElementById("copyBtn")
+.addEventListener("click", async () => {
+
+    await navigator.clipboard.writeText(code);
+
+    document.getElementById("message")
+        .textContent = "Referral code copied.";
+
+});
+
+</script>
+
+</body>
+</html>

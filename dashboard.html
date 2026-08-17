@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="ur">
+
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1.0">
+
+<title>Online Earning Dashboard</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f2f5f9;
+    color:#222;
+}
+
+.header{
+    background:#111827;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+
+.header h1{
+    margin:0;
+    font-size:24px;
+}
+
+.container{
+    max-width:500px;
+    margin:20px auto;
+    padding:15px;
+}
+
+.card{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:15px;
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+}
+
+.card h2{
+    margin-top:0;
+    font-size:20px;
+}
+
+.balance{
+    font-size:32px;
+    font-weight:bold;
+    color:#16a34a;
+    margin-top:10px;
+}
+
+.info{
+    display:flex;
+    justify-content:space-between;
+    padding:12px 0;
+    border-bottom:1px solid #eee;
+    gap:10px;
+}
+
+.info:last-child{
+    border-bottom:none;
+}
+
+.label{
+    color:#666;
+}
+
+.value{
+    font-weight:bold;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.copyBtn{
+    background:#2563eb;
+    margin-top:10px;
+}
+
+.logoutBtn{
+    background:#dc2626;
+}
+
+.package{
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:15px;
+    margin-top:12px;
+    background:#f8fafc;
+}
+
+.packageTitle{
+    font-size:19px;
+    font-weight:bold;
+}
+
+.packageAmount{
+    font-size:25px;
+    font-weight:bold;
+    color:#16a34a;
+    margin:8px 0;
+}
+
+.package .info{
+    padding:8px 0;
+}
+
+.buyBtn{
+    background:#16a34a;
+    margin-top:12px;
+}
+
+.activePackage{
+    background:#ecfdf5;
+    border:1px solid #bbf7d0;
+}
+
+.paymentBox{
+    background:#ecfdf5;
+    border:1px solid #bbf7d0;
+    border-radius:10px;
+    padding:15px;
+    margin-top:12px;
+}
+
+.paymentNumber{
+    font-size:20px;
+    font-weight:bold;
+    color:#166534;
+}
+
+.status{
+    text-align:center;
+    margin-top:10px;
+}
+
+.success{
+    color:#16a34a;
+}
+
+.error{
+    color:#dc2626;
+}
+
+.pending{
+    color:#d97706;
+    font-weight:bold;
+}
+
+.withdrawCard{
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    border-radius:12px;
+    padding:15px;
+}
+
+.withdrawBalance{
+    font-size:24px;
+    font-weight:bold;
+    color:#16a34a;
+    text-align:center;
+    margin:10px 0 18px;
+}
+
+.withdrawLabel{
+    display:block;
+    font-weight:bold;
+    margin-bottom:6px;
+}
+
+.withdrawInput,
+.withdrawSelect{
+    width:100%;
+    padding:13px;
+    border:1px solid #ddd;
+    border-radius:9px;
+    font-size:16px;
+    margin-bottom:14px;
+    background:white;
+}
+
+.withdrawBtn{
+    background:#ea580c;
+}
+
+.withdrawBtn:disabled{
+    background:#94a3b8;
+}
+
+.withdrawNote{
+    background:#fff;
+    border-radius:10px;
+    padding:12px;
+    font-size:13px;
+    line-height:1.6;
+    color:#666;
+    margin-top:12px;
+}
+
+.withdrawLock{
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    color:#9a3412;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:15px;
+    text-align:center;
+    line-height:1.6;
+    font-weight:bold;
+}
+
+.withdrawReady{
+    background:#ecfdf5;
+    border:1px solid #bbf7d0;
+    color:#166534;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:15px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.requestBox{
+    margin-top:15px;
+    padding:14px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    line-height:1.7;
+}
+
+.instructions{
+    background:#f8fafc;
+    border-radius:10px;
+    padding:15px;
+    line-height:1.6;
+}
+
+.referralRates{
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    padding:12px;
+    margin-top:12px;
+}
+
+.referralRate{
+    display:flex;
+    justify-content:space-between;
+    padding:8px 0;
+    border-bottom:1px solid #eee;
+    gap:10px;
+}
+
+.referralRate:last-child{
+    border-bottom:none;
+}
+
+.note{
+    font-size:13px;
+    color:#666;
+    line-height:1.5;
+}
+
+.loading{
+    text-align:center;
+    padding:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>Online Earning Dashboard</h1>
+</div>
+
+<div class="container">
+
+<!-- BALANCE -->
+
+<div class="card">
+
+    <h2>💰 Your Balance</h2>
+
+    <div class="balance">
+        Rs. <span id="balance">0</span>
+    </div>
+
+</div>
+
+
+<!-- MY PACKAGES -->
+
+<div class="card">
+
+    <h2>📦 My Packages</h2>
+
+    <div id="myPackages">
+
+        <div class="loading">
+            Loading packages...
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DAILY EARNING -->
+
+<div class="card">
+
+    <h2>🎁 Daily Earnings</h2>
+
+    <div class="info">
+
+        <span class="label">
+            Total Daily Earning
+        </span>
+
+        <span class="value">
+            Rs. <span id="totalDaily">0</span>
+        </span>
+
+    </div>
+
+    <div class="info">
+
+        <span class="label">
+            Next Earning
+        </span>
+
+        <span class="value"
+              id="nextEarning">
+            Checking...
+        </span>
+
+    </div>
+
+    <div id="dailyMessage"
+         class="status">
+        Checking...
+    </div>
+
+</div>
+
+
+<!-- WITHDRAW -->
+
+<div class="card">
+
+    <h2>💸 Withdraw</h2>
+
+    <div class="withdrawCard">
+
+        <div class="label">
+            Available Balance
+        </div>
+
+        <div class="withdrawBalance">
+            Rs. <span id="withdrawBalance">0</span>
+        </div>
+
+        <div id="withdrawEligibility">
+
+            <div class="withdrawLock">
+
+                ⏳ ابھی کوئی approved package نہیں ہے۔
+
+                <br>
+
+                Package Admin approve ہونے کے بعد
+                15 دن مکمل ہونے پر withdrawal available ہوگا۔
+
+            </div>
+
+        </div>
+
+        <label class="withdrawLabel">
+            💰 Withdrawal Amount
+        </label>
+
+        <input
+            type="number"
+            id="withdrawAmount"
+            class="withdrawInput"
+            placeholder="Enter amount"
+            min="1"
+        >
+
+        <label class="withdrawLabel">
+            💳 Payment Method
+        </label>
+
+        <select
+            id="paymentMethod"
+            class="withdrawSelect"
+        >
+
+            <option value="">
+                Select Payment Method
+            </option>
+
+            <option value="JazzCash">
+                JazzCash
+            </option>
+
+            <option value="Easypaisa">
+                Easypaisa
+            </option>
+
+        </select>
+
+        <label class="withdrawLabel">
+            📱 Account Number
+        </label>
+
+        <input
+            type="tel"
+            id="accountNumber"
+            class="withdrawInput"
+            placeholder="03XXXXXXXXX"
+            maxlength="11"
+        >
+
+        <label class="withdrawLabel">
+            👤 Account Holder Name
+        </label>
+
+        <input
+            type="text"
+            id="accountHolderName"
+            class="withdrawInput"
+            placeholder="Account holder name"
+        >
+
+        <button
+            id="withdrawBtn"
+            class="withdrawBtn"
+            disabled
+        >
+            🔒 Withdraw — 15 Days Required
+        </button>
+
+        <div
+            id="withdrawStatus"
+            class="status">
+        </div>
+
+        <div id="pendingWithdrawalBox"></div>
+
+    </div>
+
+</div>
+
+
+<!-- BUY PACKAGE -->
+
+<div class="card">
+
+    <h2>📦 Buy Package</h2>
+
+    <p class="note">
+
+        آپ active package کے باوجود مزید package خرید سکتے ہیں۔
+        ہر approved package کی earning الگ calculate ہوگی۔
+
+    </p>
+
+    <div id="packageList"></div>
+
+    <div
+        id="selectedPackageBox"
+        style="display:none;margin-top:15px;"
+    >
+
+        <div class="paymentBox">
+
+            <b>Selected Package:</b>
+
+            <span id="selectedPackage"></span>
+
+            <br><br>
+
+            <b>Daily Earning:</b>
+
+            Rs.
+            <span id="selectedDaily"></span>
+
+            <br><br>
+
+            Payment complete کرنے کے بعد request submit کریں۔
+
+        </div>
+
+        <button
+            id="submitPaymentBtn"
+            class="buyBtn"
+        >
+            📤 Submit Payment Request
+        </button>
+
+    </div>
+
+    <div
+        id="packageMessage"
+        class="status">
+    </div>
+
+</div>
+
+
+<!-- INSTRUCTIONS -->
+
+<div class="card">
+
+    <h2>📋 Instructions</h2>
+
+    <div class="instructions">
+
+        <p>
+            <b>1.</b>
+            اپنی پسند کا package select کریں۔
+        </p>
+
+        <p>
+            <b>2.</b>
+            Payment اس number پر کریں:
+        </p>
+
+        <div class="paymentBox">
+
+            💳 Payment Number
+
+            <div class="paymentNumber">
+                03200185283
+            </div>
+
+            👤 Name:
+            <b>Sughran</b>
+
+        </div>
+
+        <p>
+            <b>3.</b>
+            Payment screenshot محفوظ کریں۔
+        </p>
+
+        <p>
+            <b>4.</b>
+            WhatsApp:
+        </p>
+
+        <div class="paymentBox">
+
+            📱 WhatsApp
+
+            <div class="paymentNumber">
+                03200185283
+            </div>
+
+        </div>
+
+        <p>
+            <b>5.</b>
+            WhatsApp message میں email اور package mention کریں۔
+        </p>
+
+        <p>
+            <b>6.</b>
+            Admin approval کا wait کریں۔
+        </p>
+
+        <p>
+            <b>7.</b>
+            Approval سے پہلے package active نہیں ہوگا۔
+        </p>
+
+        <p>
+            <b>8.</b>
+            Referral earning package کے حساب سے ہوگی:
+        </p>
+
+        <div class="referralRates">
+
+            <div class="referralRate">
+                <span>Rs. 1,250 Package</span>
+                <b>Rs. 125</b>
+            </div>
+
+            <div class="referralRate">
+                <span>Rs. 2,500 Package</span>
+                <b>Rs. 250</b>
+            </div>
+
+            <div class="referralRate">
+                <span>Rs. 5,000 Package</span>
+                <b>Rs. 500</b>
+            </div>
+
+            <div class="referralRate">
+                <span>Rs. 10,000 Package</span>
+                <b>Rs. 1,000</b>
+            </div>
+
+            <div class="referralRate">
+                <span>Rs. 20,000 Package</span>
+                <b>Rs. 2,000</b>
+            </div>
+
+            <div class="referralRate">
+                <span>Rs. 30,000 Package</span>
+                <b>Rs. 3,000</b>
+            </div>
+
+            <div class="referralRate">
+                <span>Rs. 50,000 Package</span>
+                <b>Rs. 5,000</b>
+            </div>
+
+            <div class="referralRate">
+                <span>Rs. 100,000 Package</span>
+                <b>Rs. 10,000</b>
+            </div>
+
+            <div class="referralRate">
+                <span>Rs. 500,000 Package</span>
+                <b>Rs. 50,000</b>
+            </div>
+
+        </div>
+
+        <p>
+            <b>9.</b>
+            Referral earning صرف referred user کے package
+            کی Admin approval کے بعد ملے گی۔
+        </p>
+
+        <p>
+            <b>10.</b>
+            ⚠️ صرف signup یا package request کرنے پر
+            referral earning نہیں ملے گی۔
+            Admin جب referred user کا package approve کرے گا،
+            تب ہی متعلقہ referral earning دی جائے گی۔
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- REFERRAL -->
+
+<div class="card">
+
+    <h2>👥 Referral</h2>
+
+    <div class="info">
+
+        <span class="label">
+            Total Referrals
+        </span>
+
+        <span class="value"
+              id="referralCount">
+            0
+        </span>
+
+    </div>
+
+    <div class="info">
+
+        <span class="label">
+            Referral Earnings
+        </span>
+
+        <span class="value">
+            Rs.
+            <span id="referralEarnings">
+                0
+            </span>
+        </span>
+
+    </div>
+
+    <div class="info">
+
+        <span class="label">
+            Total Referral Earnings
+        </span>
+
+        <span class="value">
+            Rs.
+            <span id="totalReferralEarnings">
+                0
+            </span>
+        </span>
+
+    </div>
+
+    <div style="margin-top:18px">
+
+        <div class="label">
+            <b>🔗 Your Referral Link</b>
+        </div>
+
+        <input
+            type="text"
+            id="referralLink"
+            readonly
+            style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;"
+        >
+
+        <button
+            id="copyReferralBtn"
+            class="copyBtn"
+        >
+            📋 Copy Referral Link
+        </button>
+
+        <div
+            id="copyMessage"
+            class="status">
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ACCOUNT -->
+
+<div class="card">
+
+    <h2>👤 Account</h2>
+
+    <div class="info">
+
+        <span class="label">
+            User ID
+        </span>
+
+        <span
+            class="value"
+            id="userUID"
+            style="font-size:12px;word-break:break-all;">
+            Loading...
+        </span>
+
+    </div>
+
+    <!-- IMPORTANT:
+         اصل Firebase email یہاں نہیں دکھایا جا رہا۔
+         User کو صرف admin@gmail.com نظر آئے گا۔
+    -->
+
+    <div class="info">
+
+        <span class="label">
+            Email
+        </span>
+
+        <span class="value">
+            admin@gmail.com
+        </span>
+
+    </div>
+
+</div>
+
+
+<!-- LOGOUT -->
+
+<div class="card">
+
+    <button
+        id="logoutBtn"
+        class="logoutBtn"
+    >
+        Logout
+    </button>
+
+</div>
+
+
+<div
+    id="mainStatus"
+    class="loading">
+    Loading dashboard...
+</div>
+
+</div>
+
+
+<script type="module">
+
+import {
+
+    auth,
+    db,
+
+    onAuthStateChanged,
+    signOut,
+
+    doc,
+    getDoc,
+
+    addDoc,
+    collection,
+
+    query,
+    where,
+    getDocs,
+
+    runTransaction,
+    serverTimestamp
+
+} from "./firebase.js";
+
+
+/* =========================
+   PACKAGES
+========================= */
+
+const packages = {
+
+    1250:83.33,
+    2500:166.67,
+    5000:333.33,
+    10000:666.67,
+    20000:1333.33,
+    30000:2000,
+    50000:3333.33,
+    100000:6666.67,
+    500000:33333.33
+
+};
+
+
+/* =========================
+   CONSTANTS
+========================= */
+
+const FIFTEEN_DAYS =
+    15 * 24 * 60 * 60 * 1000;
+
+const ONE_DAY =
+    24 * 60 * 60 * 1000;
+
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const balanceElement =
+document.getElementById("balance");
+
+const withdrawBalanceElement =
+document.getElementById("withdrawBalance");
+
+const totalDailyElement =
+document.getElementById("totalDaily");
+
+const nextEarningElement =
+document.getElementById("nextEarning");
+
+const dailyMessage =
+document.getElementById("dailyMessage");
+
+const myPackages =
+document.getElementById("myPackages");
+
+const packageList =
+document.getElementById("packageList");
+
+const packageMessage =
+document.getElementById("packageMessage");
+
+const selectedPackageBox =
+document.getElementById("selectedPackageBox");
+
+const selectedPackageElement =
+document.getElementById("selectedPackage");
+
+const selectedDailyElement =
+document.getElementById("selectedDaily");
+
+const submitPaymentBtn =
+document.getElementById("submitPaymentBtn");
+
+const withdrawAmountInput =
+document.getElementById("withdrawAmount");
+
+const paymentMethodInput =
+document.getElementById("paymentMethod");
+
+const accountNumberInput =
+document.getElementById("accountNumber");
+
+const accountHolderInput =
+document.getElementById("accountHolderName");
+
+const withdrawBtn =
+document.getElementById("withdrawBtn");
+
+const withdrawStatus =
+document.getElementById("withdrawStatus");
+
+const pendingWithdrawalBox =
+document.getElementById("pendingWithdrawalBox");
+
+const withdrawEligibility =
+document.getElementById("withdrawEligibility");
+
+const referralCountElement =
+document.getElementById("referralCount");
+
+const referralEarningsElement =
+document.getElementById("referralEarnings");
+
+const totalReferralEarningsElement =
+document.getElementById("totalReferralEarnings");
+
+const referralLinkElement =
+document.getElementById("referralLink");
+
+const copyReferralBtn =
+document.getElementById("copyReferralBtn");
+
+const copyMessage =
+document.getElementById("copyMessage");
+
+const userUID =
+document.getElementById("userUID");
+
+const logoutBtn =
+document.getElementById("logoutBtn");
+
+const mainStatus =
+document.getElementById("mainStatus");
+
+
+/* =========================
+   VARIABLES
+========================= */
+
+let currentUser = null;
+
+let selectedAmount = 0;
+
+let selectedDaily = 0;
+
+let timerId = null;
+
+let withdrawalTimerId = null;
+
+let withdrawalAllowed = false;
+
+
+/* =========================
+   FORMAT MONEY
+========================= */
+
+function formatMoney(amount){
+
+    return Number(
+        amount || 0
+    ).toLocaleString("en-PK");
+
+}
+
+
+/* =========================
+   UPDATE BALANCE
+========================= */
+
+function updateBalance(amount){
+
+    const value =
+        formatMoney(amount);
+
+    balanceElement.innerText =
+        value;
+
+    withdrawBalanceElement.innerText =
+        value;
+
+}
+
+
+/* =========================
+   CREATE PACKAGE LIST
+========================= */
+
+function createPackageList(){
+
+    packageList.innerHTML = "";
+
+    Object.keys(packages).forEach(
+        amount => {
+
+            const daily =
+                packages[amount];
+
+            const div =
+                document.createElement("div");
+
+            div.className =
+                "package";
+
+            div.innerHTML = `
+
+                <div class="packageTitle">
+                    📦 Package
+                </div>
+
+                <div class="packageAmount">
+                    Rs. ${formatMoney(amount)}
+                </div>
+
+                <div class="info">
+
+                    <span class="label">
+                        Daily Earning
+                    </span>
+
+                    <span class="value">
+                        Rs. ${formatMoney(daily)}
+                    </span>
+
+                </div>
+
+                <button
+                    class="buyBtn"
+                    data-amount="${amount}"
+                    data-daily="${daily}"
+                >
+                    Buy Package
+                </button>
+
+            `;
+
+            packageList.appendChild(div);
+
+        }
+    );
+
+
+    packageList
+    .querySelectorAll(".buyBtn")
+    .forEach(
+        button => {
+
+            button.onclick =
+            function(){
+
+                selectPackage(
+                    Number(button.dataset.amount),
+                    Number(button.dataset.daily)
+                );
+
+            };
+
+        }
+    );
+
+}
+
+
+/* =========================
+   SELECT PACKAGE
+========================= */
+
+function selectPackage(
+    amount,
+    daily
+){
+
+    selectedAmount =
+        amount;
+
+    selectedDaily =
+        daily;
+
+    selectedPackageElement.innerText =
+        "Rs. " +
+        formatMoney(amount);
+
+    selectedDailyElement.innerText =
+        formatMoney(daily);
+
+    selectedPackageBox.style.display =
+        "block";
+
+    packageMessage.className =
+        "status";
+
+    packageMessage.innerText =
+        "Package select ho gaya. Payment complete karke request submit karein.";
+
+    selectedPackageBox.scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+    });
+
+}
+
+
+/* =========================
+   SUBMIT PACKAGE
+========================= */
+
+submitPaymentBtn.onclick =
+async function(){
+
+    if(!currentUser){
+
+        return;
+
+    }
+
+    if(!selectedAmount){
+
+        packageMessage.className =
+            "status error";
+
+        packageMessage.innerText =
+            "Pehle package select karein.";
+
+        return;
+
+    }
+
+    try{
+
+        submitPaymentBtn.disabled =
+            true;
+
+        submitPaymentBtn.innerText =
+            "Submitting...";
+
+
+        const pendingQuery =
+            query(
+
+                collection(
+                    db,
+                    "packageRequests"
+                ),
+
+                where(
+                    "uid",
+                    "==",
+                    currentUser.uid
+                ),
+
+                where(
+                    "status",
+                    "==",
+                    "pending"
+                )
+
+            );
+
+
+        const pendingSnap =
+            await getDocs(
+                pendingQuery
+            );
+
+
+        if(!pendingSnap.empty){
+
+            packageMessage.className =
+                "status pending";
+
+            packageMessage.innerText =
+                "Aapki ek package request already pending hai. Pehle uska approval/rejection complete hone dein.";
+
+            return;
+
+        }
+
+
+        const userRef =
+            doc(
+                db,
+                "users",
+                currentUser.uid
+            );
+
+
+        const userSnap =
+            await getDoc(userRef);
+
+
+        if(!userSnap.exists()){
+
+            throw new Error(
+                "User data not found."
+            );
+
+        }
+
+
+        const userData =
+            userSnap.data();
+
+
+        await addDoc(
+
+            collection(
+                db,
+                "packageRequests"
+            ),
+
+            {
+
+                uid:
+                    currentUser.uid,
+
+                email:
+                    currentUser.email || "",
+
+                name:
+                    userData.name || "",
+
+                packageAmount:
+                    selectedAmount,
+
+                dailyEarning:
+                    selectedDaily,
+
+                status:
+                    "pending",
+
+                referredBy:
+                    userData.referredBy || "",
+
+                createdAt:
+                    serverTimestamp()
+
+            }
+
+        );
+
+
+        packageMessage.className =
+            "status pending";
+
+        packageMessage.innerText =
+            "✅ Package request submit ہو گئی۔ Admin approval کا wait کریں۔";
+
+        selectedPackageBox.style.display =
+            "none";
+
+        selectedAmount = 0;
+
+        selectedDaily = 0;
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        packageMessage.className =
+            "status error";
+
+        packageMessage.innerText =
+            "❌ " + error.message;
+
+    }
+    finally{
+
+        submitPaymentBtn.disabled =
+            false;
+
+        submitPaymentBtn.innerText =
+            "📤 Submit Payment Request";
+
+    }
+
+};
+
+
+/* =========================
+   REFERRAL LINK
+========================= */
+
+function createReferralLink(uid){
+
+    const url =
+        new URL(
+            "signup.html",
+            window.location.href
+        );
+
+    url.searchParams.set(
+        "ref",
+        uid
+    );
+
+    return url.href;
+
+}
+
+
+/* =========================
+   LOAD USER
+========================= */
+
+async function loadUser(){
+
+    const userRef =
+        doc(
+            db,
+            "users",
+            currentUser.uid
+        );
+
+    const snap =
+        await getDoc(userRef);
+
+
+    if(!snap.exists()){
+
+        throw new Error(
+            "User data not found."
+        );
+
+    }
+
+
+    const data =
+        snap.data();
+
+
+    updateBalance(
+        data.balance || 0
+    );
+
+
+    userUID.innerText =
+        currentUser.uid;
+
+
+    referralCountElement.innerText =
+        Number(
+            data.referralCount || 0
+        );
+
+
+    referralEarningsElement.innerText =
+        formatMoney(
+            data.referralEarnings || 0
+        );
+
+
+    totalReferralEarningsElement.innerText =
+        formatMoney(
+            data.totalReferralEarnings || 0
+        );
+
+
+    referralLinkElement.value =
+        createReferralLink(
+            currentUser.uid
+        );
+
+}
+
+
+/* =========================
+   LOAD USER PACKAGES
+========================= */
+
+async function loadUserPackages(){
+
+    myPackages.innerHTML =
+        `<div class="loading">
+            Loading packages...
+        </div>`;
+
+
+    const q =
+        query(
+
+            collection(
+                db,
+                "userPackages"
+            ),
+
+            where(
+                "uid",
+                "==",
+                currentUser.uid
+            ),
+
+            where(
+                "status",
+                "==",
+                "active"
+            )
+
+        );
+
+
+    const snap =
+        await getDocs(q);
+
+
+    myPackages.innerHTML = "";
+
+
+    if(snap.empty){
+
+        myPackages.innerHTML =
+            `<div class="status">
+                ابھی کوئی active package نہیں ہے۔
+            </div>`;
+
+        totalDailyElement.innerText =
+            "0";
+
+        nextEarningElement.innerText =
+            "Not available";
+
+        dailyMessage.className =
+            "status";
+
+        dailyMessage.innerText =
+            "کوئی active package نہیں ہے۔";
+
+        return;
+
+    }
+
+
+    let packageData = [];
+
+    snap.forEach(
+        item => {
+
+            packageData.push({
+                id:item.id,
+                ...item.data()
+            });
+
+        }
+    );
+
+
+    let totalDaily = 0;
+
+    let nearestTime = null;
+
+
+    packageData.forEach(
+        p => {
+
+            const amount =
+                Number(
+                    p.packageAmount || 0
+                );
+
+            const daily =
+                Number(
+                    p.dailyEarning || 0
+                );
+
+
+            totalDaily +=
+                daily;
+
+
+            let nextTime =
+                null;
+
+
+            if(
+                p.lastEarningAt &&
+                typeof p.lastEarningAt.toMillis ===
+                "function"
+            ){
+
+                nextTime =
+                    p.lastEarningAt.toMillis() +
+                    ONE_DAY;
+
+            }
+
+
+            if(
+                nextTime &&
+                (
+                    nearestTime === null ||
+                    nextTime < nearestTime
+                )
+            ){
+
+                nearestTime =
+                    nextTime;
+
+            }
+
+
+            const div =
+                document.createElement("div");
+
+
+            div.className =
+                "package activePackage";
+
+
+            div.innerHTML = `
+
+                <div class="packageTitle">
+                    📦 Rs. ${formatMoney(amount)}
+                </div>
+
+                <div class="info">
+
+                    <span class="label">
+                        Daily Earning
+                    </span>
+
+                    <span class="value">
+                        Rs. ${formatMoney(daily)}
+                    </span>
+
+                </div>
+
+                <div class="info">
+
+                    <span class="label">
+                        Status
+                    </span>
+
+                    <span class="value success">
+                        Active
+                    </span>
+
+                </div>
+
+            `;
+
+
+            myPackages.appendChild(div);
+
+        }
+    );
+
+
+    totalDailyElement.innerText =
+        formatMoney(totalDaily);
+
+
+    if(nearestTime){
+
+        showNextEarning(
+            nearestTime
+        );
+
+    }
+    else{
+
+        nextEarningElement.innerText =
+            "Available now";
+
+    }
+
+}
+
+
+/* =========================
+   DAILY EARNING
+========================= */
+
+async function processDailyEarnings(){
+
+    try{
+
+        const q =
+            query(
+
+                collection(
+                    db,
+                    "userPackages"
+                ),
+
+                where(
+                    "uid",
+                    "==",
+                    currentUser.uid
+                ),
+
+                where(
+                    "status",
+                    "==",
+                    "active"
+                )
+
+            );
+
+
+        const snap =
+            await getDocs(q);
+
+
+        if(snap.empty){
+
+            return;
+
+        }
+
+
+        let totalAdded = 0;
+
+
+        for(
+            const packageDoc of snap.docs
+        ){
+
+            const packageRef =
+                doc(
+                    db,
+                    "userPackages",
+                    packageDoc.id
+                );
+
+
+            const result =
+                await runTransaction(
+
+                    db,
+
+                    async transaction => {
+
+                        const packageSnap =
+                            await transaction.get(
+                                packageRef
+                            );
+
+
+                        if(!packageSnap.exists()){
+
+                            return {
+                                added:0
+                            };
+
+                        }
+
+
+                        const p =
+                            packageSnap.data();
+
+
+                        if(
+                            p.status !==
+                            "active"
+                        ){
+
+                            return {
+                                added:0
+                            };
+
+                        }
+
+
+                        const daily =
+                            Number(
+                                p.dailyEarning || 0
+                            );
+
+
+                        if(daily <= 0){
+
+                            return {
+                                added:0
+                            };
+
+                        }
+
+
+                        let lastTime =
+                            null;
+
+
+                        if(
+                            p.lastEarningAt &&
+                            typeof p.lastEarningAt.toMillis ===
+                            "function"
+                        ){
+
+                            lastTime =
+                                p.lastEarningAt.toMillis();
+
+                        }
+
+
+                        const now =
+                            Date.now();
+
+
+                        if(
+                            !lastTime ||
+                            now-lastTime >= ONE_DAY
+                        ){
+
+                            const userRef =
+                                doc(
+                                    db,
+                                    "users",
+                                    currentUser.uid
+                                );
+
+
+                            const userSnap =
+                                await transaction.get(
+                                    userRef
+                                );
+
+
+                            if(
+                                !userSnap.exists()
+                            ){
+
+                                throw new Error(
+                                    "User not found."
+                                );
+
+                            }
+
+
+                            const userData =
+                                userSnap.data();
+
+
+                            const oldBalance =
+                                Number(
+                                    userData.balance || 0
+                                );
+
+
+                            transaction.update(
+                                userRef,
+                                {
+                                    balance:
+                                        oldBalance + daily
+                                }
+                            );
+
+
+                            transaction.update(
+                                packageRef,
+                                {
+                                    lastEarningAt:
+                                        serverTimestamp()
+                                }
+                            );
+
+
+                            return {
+                                added:daily
+                            };
+
+                        }
+
+
+                        return {
+                            added:0
+                        };
+
+                    }
+
+                );
+
+
+            totalAdded +=
+                Number(
+                    result.added || 0
+                );
+
+        }
+
+
+        if(totalAdded > 0){
+
+            dailyMessage.className =
+                "status success";
+
+            dailyMessage.innerText =
+                "🎉 Rs. " +
+                formatMoney(totalAdded) +
+                " daily earning balance میں add ہوئی۔";
+
+        }
+        else{
+
+            dailyMessage.className =
+                "status";
+
+            dailyMessage.innerText =
+                "Daily earning already received / waiting.";
+
+        }
+
+    }
+    catch(error){
+
+        console.error(
+            "Daily error:",
+            error
+        );
+
+        dailyMessage.className =
+            "status error";
+
+        dailyMessage.innerText =
+            "Daily earning error: " +
+            error.message;
+
+    }
+
+}
+
+
+/* =========================
+   DAILY TIMER
+========================= */
+
+function showNextEarning(time){
+
+    if(timerId){
+
+        clearInterval(timerId);
+
+    }
+
+
+    function update(){
+
+        const remaining =
+            time - Date.now();
+
+
+        if(remaining <= 0){
+
+            nextEarningElement.innerText =
+                "Available now";
+
+            return;
+
+        }
+
+
+        const seconds =
+            Math.floor(
+                remaining / 1000
+            );
+
+
+        const hours =
+            Math.floor(
+                seconds / 3600
+            );
+
+
+        const minutes =
+            Math.floor(
+                (seconds % 3600) / 60
+            );
+
+
+        const secs =
+            seconds % 60;
+
+
+        nextEarningElement.innerText =
+            hours + "h " +
+            minutes + "m " +
+            secs + "s";
+
+    }
+
+
+    update();
+
+
+    timerId =
+        setInterval(
+            update,
+            1000
+        );
+
+}
+
+
+/* =========================
+   GET WITHDRAWAL UNLOCK
+========================= */
+
+async function getWithdrawalUnlockTime(){
+
+    const q =
+        query(
+
+            collection(
+                db,
+                "userPackages"
+            ),
+
+            where(
+                "uid",
+                "==",
+                currentUser.uid
+            ),
+
+            where(
+                "status",
+                "==",
+                "active"
+            )
+
+        );
+
+
+    const snap =
+        await getDocs(q);
+
+
+    if(snap.empty){
+
+        return null;
+
+    }
+
+
+    let earliestApproval = null;
+
+
+    snap.forEach(
+        item => {
+
+            const data =
+                item.data();
+
+
+            if(
+                data.activatedAt &&
+                typeof data.activatedAt.toMillis ===
+                "function"
+            ){
+
+                const activated =
+                    data.activatedAt.toMillis();
+
+
+                if(
+                    earliestApproval === null ||
+                    activated < earliestApproval
+                ){
+
+                    earliestApproval =
+                        activated;
+
+                }
+
+            }
+
+        }
+    );
+
+
+    if(earliestApproval === null){
+
+        return null;
+
+    }
+
+
+    return earliestApproval +
+        FIFTEEN_DAYS;
+
+}
+
+
+/* =========================
+   WITHDRAWAL ELIGIBILITY
+========================= */
+
+async function checkWithdrawalEligibility(){
+
+    try{
+
+        if(withdrawalTimerId){
+
+            clearInterval(
+                withdrawalTimerId
+            );
+
+        }
+
+
+        withdrawalAllowed =
+            false;
+
+
+        withdrawBtn.disabled =
+            true;
+
+
+        withdrawBtn.innerText =
+            "🔒 15 Days Required";
+
+
+        const unlockTime =
+            await getWithdrawalUnlockTime();
+
+
+        if(!unlockTime){
+
+            withdrawEligibility.innerHTML = `
+
+                <div class="withdrawLock">
+
+                    ⏳ ابھی کوئی approved package نہیں ہے۔
+
+                    <br>
+
+                    Package Admin approve ہونے کے بعد
+                    15 دن مکمل ہونے پر withdrawal available ہوگا۔
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+        function updateWithdrawalTimer(){
+
+            const remaining =
+                unlockTime -
+                Date.now();
+
+
+            if(remaining <= 0){
+
+                withdrawalAllowed =
+                    true;
+
+
+                withdrawBtn.disabled =
+                    false;
+
+
+                withdrawBtn.innerText =
+                    "💸 Submit Withdrawal Request";
+
+
+                withdrawEligibility.innerHTML = `
+
+                    <div class="withdrawReady">
+
+                        ✅ 15 دن مکمل ہو گئے ہیں۔
+
+                        <br>
+
+                        آپ اب withdrawal request submit کر سکتے ہیں۔
+
+                    </div>
+
+                `;
+
+
+                if(withdrawalTimerId){
+
+                    clearInterval(
+                        withdrawalTimerId
+                    );
+
+                }
+
+                return;
+
+            }
+
+
+            const totalSeconds =
+                Math.floor(
+                    remaining / 1000
+                );
+
+
+            const days =
+                Math.floor(
+                    totalSeconds /
+                    (24 * 60 * 60)
+                );
+
+
+            const hours =
+                Math.floor(
+                    (
+                        totalSeconds %
+                        (24 * 60 * 60)
+                    ) / 3600
+                );
+
+
+            const minutes =
+                Math.floor(
+                    (
+                        totalSeconds %
+                        3600
+                    ) / 60
+                );
+
+
+            const seconds =
+                totalSeconds % 60;
+
+
+            withdrawEligibility.innerHTML = `
+
+                <div class="withdrawLock">
+
+                    🔒 Withdrawal ابھی locked ہے۔
+
+                    <br><br>
+
+                    Package approval کے بعد
+                    15 دن مکمل ہونے ضروری ہیں۔
+
+                    <br><br>
+
+                    ⏳ باقی وقت:
+
+                    <br>
+
+                    <b>
+                        ${days} دن
+                        ${hours} گھنٹے
+                        ${minutes} منٹ
+                        ${seconds} سیکنڈ
+                    </b>
+
+                </div>
+
+            `;
+
+
+            withdrawBtn.disabled =
+                true;
+
+
+            withdrawBtn.innerText =
+                "🔒 Withdraw — 15 Days Required";
+
+        }
+
+
+        updateWithdrawalTimer();
+
+
+        withdrawalTimerId =
+            setInterval(
+                updateWithdrawalTimer,
+                1000
+            );
+
+    }
+    catch(error){
+
+        console.error(
+            "Withdrawal eligibility error:",
+            error
+        );
+
+
+        withdrawalAllowed =
+            false;
+
+
+        withdrawBtn.disabled =
+            true;
+
+
+        withdrawEligibility.innerHTML = `
+
+            <div class="withdrawLock">
+
+                ❌ Withdrawal eligibility check نہیں ہو سکی۔
+
+                <br>
+
+                براہ کرم دوبارہ dashboard load کریں۔
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+/* =========================
+   PENDING WITHDRAWAL
+========================= */
+
+async function loadPendingWithdrawal(){
+
+    const q =
+        query(
+
+            collection(
+                db,
+                "withdrawals"
+            ),
+
+            where(
+                "uid",
+                "==",
+                currentUser.uid
+            ),
+
+            where(
+                "status",
+                "==",
+                "pending"
+            )
+
+        );
+
+
+    const snap =
+        await getDocs(q);
+
+
+    if(snap.empty){
+
+        pendingWithdrawalBox.innerHTML = "";
+
+        return;
+
+    }
+
+
+    const data =
+        snap.docs[0].data();
+
+
+    pendingWithdrawalBox.innerHTML = `
+
+        <div class="requestBox">
+
+            <b>⏳ Withdrawal Pending</b>
+
+            <br>
+
+            Amount:
+            <b>
+                Rs. ${formatMoney(data.amount)}
+            </b>
+
+            <br>
+
+            Method:
+            ${data.paymentMethod || "N/A"}
+
+            <br>
+
+            Account:
+            ${data.accountNumber || "N/A"}
+
+            <br><br>
+
+            Admin approval ka wait karein.
+
+        </div>
+
+    `;
+
+
+    withdrawBtn.disabled =
+        true;
+
+
+    withdrawBtn.innerText =
+        "⏳ Withdrawal Already Pending";
+
+}
+
+
+/* =========================
+   WITHDRAW
+========================= */
+
+withdrawBtn.onclick =
+async function(){
+
+    if(!withdrawalAllowed){
+
+        withdrawStatus.className =
+            "status error";
+
+        withdrawStatus.innerText =
+            "❌ Package approval کے بعد 15 دن مکمل ہونے پر withdrawal کر سکیں گے.";
+
+        return;
+
+    }
+
+
+    const amount =
+        Number(
+            withdrawAmountInput.value
+        );
+
+
+    const method =
+        paymentMethodInput.value;
+
+
+    const account =
+        accountNumberInput.value.trim();
+
+
+    const holder =
+        accountHolderInput.value.trim();
+
+
+    if(!amount || amount <= 0){
+
+        withdrawStatus.className =
+            "status error";
+
+        withdrawStatus.innerText =
+            "❌ Valid amount likhein.";
+
+        return;
+
+    }
+
+
+    if(!method){
+
+        withdrawStatus.className =
+            "status error";
+
+        withdrawStatus.innerText =
+            "❌ Payment method select karein.";
+
+        return;
+
+    }
+
+
+    if(
+        !/^03[0-9]{9}$/.test(account)
+    ){
+
+        withdrawStatus.className =
+            "status error";
+
+        withdrawStatus.innerText =
+            "❌ Valid 11 digit number likhein.";
+
+        return;
+
+    }
+
+
+    if(!holder){
+
+        withdrawStatus.className =
+            "status error";
+
+        withdrawStatus.innerText =
+            "❌ Account holder name likhein.";
+
+        return;
+
+    }
+
+
+    try{
+
+        withdrawBtn.disabled =
+            true;
+
+        withdrawBtn.innerText =
+            "Submitting...";
+
+
+        const pendingQuery =
+            query(
+
+                collection(
+                    db,
+                    "withdrawals"
+                ),
+
+                where(
+                    "uid",
+                    "==",
+                    currentUser.uid
+                ),
+
+                where(
+                    "status",
+                    "==",
+                    "pending"
+                )
+
+            );
+
+
+        const pending =
+            await getDocs(
+                pendingQuery
+            );
+
+
+        if(!pending.empty){
+
+            throw new Error(
+                "Aapki withdrawal already pending hai."
+            );
+
+        }
+
+
+        const userRef =
+            doc(
+                db,
+                "users",
+                currentUser.uid
+            );
+
+
+        const result =
+            await runTransaction(
+
+                db,
+
+                async transaction => {
+
+                    const userSnap =
+                        await transaction.get(
+                            userRef
+                        );
+
+
+                    if(!userSnap.exists()){
+
+                        throw new Error(
+                            "User data not found."
+                        );
+
+                    }
+
+
+                    const userData =
+                        userSnap.data();
+
+
+                    const balance =
+                        Number(
+                            userData.balance || 0
+                        );
+
+
+                    if(amount > balance){
+
+                        throw new Error(
+                            "Balance میں اتنی amount available نہیں ہے."
+                        );
+
+                    }
+
+
+                    const withdrawalRef =
+                        doc(
+                            collection(
+                                db,
+                                "withdrawals"
+                            )
+                        );
+
+
+                    transaction.update(
+
+                        userRef,
+
+                        {
+
+                            balance:
+                                balance - amount,
+
+                            withdrawnAmount:
+                                Number(
+                                    userData.withdrawnAmount || 0
+                                ) + amount
+
+                        }
+
+                    );
+
+
+                    transaction.set(
+
+                        withdrawalRef,
+
+                        {
+
+                            uid:
+                                currentUser.uid,
+
+                            email:
+                                currentUser.email || "",
+
+                            amount:
+                                amount,
+
+                            paymentMethod:
+                                method,
+
+                            accountNumber:
+                                account,
+
+                            accountHolderName:
+                                holder,
+
+                            status:
+                                "pending",
+
+                            createdAt:
+                                serverTimestamp()
+
+                        }
+
+                    );
+
+
+                    return {
+                        balance:
+                            balance - amount
+                    };
+
+                }
+
+            );
+
+
+        updateBalance(
+            result.balance
+        );
+
+
+        withdrawAmountInput.value =
+            "";
+
+        paymentMethodInput.value =
+            "";
+
+        accountNumberInput.value =
+            "";
+
+        accountHolderInput.value =
+            "";
+
+
+        withdrawStatus.className =
+            "status success";
+
+        withdrawStatus.innerText =
+            "✅ Withdrawal request submit ہو گئی.";
+
+
+        await loadPendingWithdrawal();
+
+    }
+    catch(error){
+
+        withdrawStatus.className =
+            "status error";
+
+        withdrawStatus.innerText =
+            "❌ " +
+            error.message;
+
+    }
+    finally{
+
+        await loadPendingWithdrawal();
+
+    }
+
+};
+
+
+/* =========================
+   COPY REFERRAL
+========================= */
+
+copyReferralBtn.onclick =
+async function(){
+
+    try{
+
+        await navigator.clipboard.writeText(
+            referralLinkElement.value
+        );
+
+    }
+    catch{
+
+        referralLinkElement.select();
+
+        document.execCommand("copy");
+
+    }
+
+
+    copyMessage.className =
+        "status success";
+
+    copyMessage.innerText =
+        "✅ Referral link copied!";
+
+};
+
+
+/* =========================
+   AUTH
+========================= */
+
+onAuthStateChanged(
+
+    auth,
+
+    async function(user){
+
+        if(!user){
+
+            window.location.href =
+                "index.html";
+
+            return;
+
+        }
+
+
+        try{
+
+            currentUser =
+                user;
+
+
+            createPackageList();
+
+
+            await loadUser();
+
+
+            await processDailyEarnings();
+
+
+            await loadUser();
+
+
+            await loadUserPackages();
+
+
+            await loadPendingWithdrawal();
+
+
+            await checkWithdrawalEligibility();
+
+
+            mainStatus.className =
+                "status success";
+
+            mainStatus.innerText =
+                "✅ Dashboard loaded.";
+
+        }
+        catch(error){
+
+            console.error(error);
+
+            mainStatus.className =
+                "status error";
+
+            mainStatus.innerText =
+                "Error: " +
+                error.message;
+
+        }
+
+    }
+
+);
+
+
+/* =========================
+   LOGOUT
+========================= */
+
+logoutBtn.onclick =
+async function(){
+
+    try{
+
+        await signOut(auth);
+
+        window.location.href =
+            "index.html";
+
+    }
+    catch(error){
+
+        alert(
+            "Logout error: " +
+            error.message
+        );
+
+    }
+
+};
+
+</script>
+
+</body>
+</html>

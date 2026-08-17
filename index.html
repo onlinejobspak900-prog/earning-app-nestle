@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Earning App</title>
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .box {
+            width: 90%;
+            max-width: 400px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+        }
+
+        .signup {
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 12px;
+            word-break: break-word;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="box">
+
+    <h1>Login</h1>
+
+    <input
+        type="email"
+        id="email"
+        placeholder="Email"
+    >
+
+    <input
+        type="password"
+        id="password"
+        placeholder="Password"
+    >
+
+    <button
+        type="button"
+        id="loginBtn"
+    >
+        Login
+    </button>
+
+    <div id="message"></div>
+
+    <div class="signup">
+
+        Don't have an account?
+
+        <a href="./signup.html">
+            Sign Up
+        </a>
+
+    </div>
+
+</div>
+
+
+<script type="module">
+
+import {
+    auth,
+    signInWithEmailAndPassword
+} from "./firebase.js";
+
+
+const emailInput =
+    document.getElementById("email");
+
+const passwordInput =
+    document.getElementById("password");
+
+const loginBtn =
+    document.getElementById("loginBtn");
+
+const message =
+    document.getElementById("message");
+
+
+
+console.log("Login JavaScript loaded");
+
+
+loginBtn.addEventListener(
+    "click",
+    async function () {
+
+        const email =
+            emailInput.value.trim();
+
+        const password =
+            passwordInput.value;
+
+
+        /* CHECK EMPTY */
+
+        if (!email || !password) {
+
+            message.style.color = "red";
+
+            message.textContent =
+                "❌ Email aur password likho.";
+
+            return;
+        }
+
+
+        loginBtn.disabled = true;
+
+        loginBtn.textContent =
+            "Logging in...";
+
+        message.style.color = "black";
+
+        message.textContent =
+            "Firebase login check ho raha hai...";
+
+
+        try {
+
+            console.log(
+                "Trying Firebase login..."
+            );
+
+
+            const result =
+                await signInWithEmailAndPassword(
+                    auth,
+                    email,
+                    password
+                );
+
+
+            console.log(
+                "Login successful:",
+                result.user.uid
+            );
+
+
+            message.style.color =
+                "green";
+
+            message.textContent =
+                "✅ Login successful! Dashboard open ho raha hai...";
+
+
+            /* REDIRECT */
+
+            setTimeout(
+                function () {
+
+                    window.location.replace(
+                        "./dashboard.html"
+                    );
+
+                },
+                500
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "LOGIN ERROR:",
+                error
+            );
+
+
+            message.style.color =
+                "red";
+
+
+            message.textContent =
+                "❌ " +
+                (error.code || "Error") +
+                " — " +
+                (error.message || "Login failed");
+
+
+            loginBtn.disabled =
+                false;
+
+            loginBtn.textContent =
+                "Login";
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+
+</html>

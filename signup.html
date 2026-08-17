@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ur">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sign Up - Earning App</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.box{
+    width:90%;
+    max-width:400px;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,.1);
+}
+
+h1{text-align:center}
+
+input{
+    width:100%;
+    box-sizing:border-box;
+    padding:13px;
+    margin:8px 0;
+    border:1px solid #ddd;
+    border-radius:8px;
+}
+
+button{
+    width:100%;
+    padding:13px;
+    margin-top:12px;
+    border:none;
+    border-radius:8px;
+    background:#16a34a;
+    color:white;
+    font-size:16px;
+}
+
+button:disabled{
+    opacity:.6;
+}
+
+.login{
+    text-align:center;
+    margin-top:18px;
+}
+
+a{
+    color:#2563eb;
+    text-decoration:none;
+}
+
+#message{
+    text-align:center;
+    margin-top:12px;
+    word-break:break-word;
+}
+
+.referralInfo{
+    display:none;
+    background:#f0fdf4;
+    color:#166534;
+    padding:12px;
+    border-radius:8px;
+    margin-top:8px;
+    text-align:center;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>Create Account</h1>
+
+<input
+    type="text"
+    id="name"
+    placeholder="Full Name"
+>
+
+<input
+    type="email"
+    id="email"
+    placeholder="Email"
+>
+
+<input
+    type="password"
+    id="password"
+    placeholder="Password"
+>
+
+<div id="referralInfo" class="referralInfo">
+    🎉 Referral link detected.
+    Your account will be linked automatically.
+</div>
+
+<button
+    type="button"
+    id="signupBtn"
+>
+Create Account
+</button>
+
+<div id="message"></div>
+
+<div class="login">
+Already have an account?
+<a href="index.html">Login</a>
+</div>
+
+</div>
+
+
+<script type="module">
+
+import {
+    auth,
+    db,
+    createUserWithEmailAndPassword,
+    doc,
+    getDoc,
+    setDoc,
+    updateDoc,
+    increment,
+    serverTimestamp
+} from "./firebase.js";
+
+
+const nameInput =
+    document.getElementById("name");
+
+const emailInput =
+    document.getElementById("email");
+
+const passwordInput =
+    document.getElementById("password");
+
+const signupBtn =
+    document.getElementById("signupBtn");
+
+const message =
+    document.getElementById("message");
+
+const referralInfo =
+    document.getElementById("referralInfo");
+
+
+/* =========================
+   GET REFERRAL UID
+========================= */
+
+const params =
+    new URLSearchParams(
+        window.location.search
+    );
+
+let referralUid =
+    params.get("ref") || "";
+
+
+/*
+ * URL میں referral نہ ہو تو
+ * sessionStorage check کریں۔
+ */
+
+if(!referralUid){
+
+    referralUid =
+        sessionStorage.getItem(
+            "referralUid"
+        ) || "";
+
+}
+
+
+referralUid =
+    referralUid.trim();
+
+
+/* =========================
+   SHOW REFERRAL
+========================= */
+
+if(referralUid){
+
+    referralInfo.style.display =
+        "block";
+
+}
+
+
+/* =========================
+   SIGNUP
+========================= */
+
+signupBtn.addEventListener(
+    "click",
+    async function(){
+
+        const name =
+            nameInput.value.trim();
+
+        const email =
+            emailInput.value.trim();
+
+        const password =
+            passwordInput.value;
+
+
+        if(!name){
+
+            message.style.color="red";
+
+            message.textContent =
+                "❌ Name لکھیں۔";
+
+            return;
+
+        }
+
+
+        if(!email){
+
+            message.style.color="red";
+
+            message.textContent =
+                "❌ Email لکھیں۔";
+
+            return;
+
+        }
+
+
+        if(!password){
+
+            message.style.color="red";
+
+            message.textContent =
+                "❌ Password لکھیں۔";
+
+            return;
+
+        }
+
+
+        if(password.length < 6){
+
+            message.style.color="red";
+
+            message.textContent =
+                "❌ Password کم از کم 6 characters کا ہونا چاہیے۔";
+
+            return;
+
+        }
+
+
+        signupBtn.disabled =
+            true;
+
+        signupBtn.textContent =
+            "Creating...";
+
+
+        try{
+
+            message.style.color =
+                "black";
+
+            message.textContent =
+                "Account create ہو رہا ہے...";
+
+
+            /* =========================
+               CREATE AUTH ACCOUNT
+            ========================= */
+
+            const result =
+                await createUserWithEmailAndPassword(
+                    auth,
+                    email,
+                    password
+                );
+
+
+            const user =
+                result.user;
+
+
+            /* =========================
+               VERIFY REFERRER
+            ========================= */
+
+            let referrerUid = "";
+
+
+            if(
+                referralUid &&
+                referralUid !== user.uid
+            ){
+
+                const referrerRef =
+                    doc(
+                        db,
+                        "users",
+                        referralUid
+                    );
+
+
+                const referrerSnap =
+                    await getDoc(
+                        referrerRef
+                    );
+
+
+                if(
+                    referrerSnap.exists()
+                ){
+
+                    referrerUid =
+                        referralUid;
+
+                }
+
+            }
+
+
+            /* =========================
+               USER DATA
+            ========================= */
+
+            const userData = {
+
+                uid:
+                    user.uid,
+
+                name:
+                    name,
+
+                email:
+                    email,
+
+                balance:
+                    0,
+
+                dailyEarning:
+                    0,
+
+                referredBy:
+                    referrerUid,
+
+                referralCount:
+                    0,
+
+                referralEarnings:
+                    0,
+
+                totalReferralEarnings:
+                    0,
+
+                createdAt:
+                    serverTimestamp()
+
+            };
+
+
+            await setDoc(
+
+                doc(
+                    db,
+                    "users",
+                    user.uid
+                ),
+
+                userData
+
+            );
+
+
+            /* =========================
+               REFERRER COUNT
+            ========================= */
+
+            if(referrerUid){
+
+                const referrerRef =
+                    doc(
+                        db,
+                        "users",
+                        referrerUid
+                    );
+
+
+                await updateDoc(
+
+                    referrerRef,
+
+                    {
+                        referralCount:
+                            increment(1)
+                    }
+
+                );
+
+            }
+
+
+            /* =========================
+               CLEAR REFERRAL
+            ========================= */
+
+            sessionStorage.removeItem(
+                "referralUid"
+            );
+
+
+            /* =========================
+               SUCCESS
+            ========================= */
+
+            message.style.color =
+                "green";
+
+            message.textContent =
+                "✅ Account successfully created!";
+
+
+            setTimeout(
+                function(){
+
+                    window.location.replace(
+                        "dashboard.html"
+                    );
+
+                },
+                700
+            );
+
+        }
+        catch(error){
+
+            console.error(
+                "SIGNUP ERROR:",
+                error
+            );
+
+
+            message.style.color =
+                "red";
+
+
+            let text =
+                error.message ||
+                "Something went wrong.";
+
+
+            if(
+                error.code ===
+                "auth/email-already-in-use"
+            ){
+
+                text =
+                    "یہ Email پہلے سے registered ہے۔";
+
+            }
+            else if(
+                error.code ===
+                "auth/invalid-email"
+            ){
+
+                text =
+                    "Email صحیح نہیں ہے۔";
+
+            }
+            else if(
+                error.code ===
+                "auth/weak-password"
+            ){
+
+                text =
+                    "Password کم از کم 6 characters کا ہونا چاہیے۔";
+
+            }
+
+
+            message.textContent =
+                "❌ " + text;
+
+
+            signupBtn.disabled =
+                false;
+
+            signupBtn.textContent =
+                "Create Account";
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
